@@ -8,23 +8,60 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:polibatam_verify_mobile/features/verifikasi_berkas/presentation/screens/zoom_dokumen_screen.dart';
 import 'package:polibatam_verify_mobile/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('app preview launcher renders', (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Preview UI Polibatam Verify'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('Preview Launcher opens V2 and V3', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    final zoomPreview = find.text('V2 · Zoom Dokumen');
+    await tester.scrollUntilVisible(
+      zoomPreview,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Penampil Berkas'), findsOneWidget);
+    await tester.tap(zoomPreview);
+    await tester.pumpAndSettle();
+    expect(find.byType(ZoomDokumenScreen), findsOneWidget);
+    expect(find.text('Andi Pratama'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Tutup'));
+    await tester.pumpAndSettle();
+
+    final confirmationPreview = find.text('V3 · Konfirmasi Terima');
+    await tester.scrollUntilVisible(
+      confirmationPreview,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(confirmationPreview);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.text('Selesaikan Verifikasi'), findsOneWidget);
+
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+
+    await tester.tap(confirmationPreview);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Selesaikan'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
   });
 }

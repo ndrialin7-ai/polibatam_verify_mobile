@@ -23,8 +23,16 @@ import 'features/fast_verify_berkas/fast_verify_berkas.dart';
 import 'features/notifikasi/presentation/screens/notifikasi_screen.dart';
 import 'features/pendaftaran/presentation/screens/pendaftaran_screen.dart';
 import 'features/profil/presentation/screens/profil_screen.dart';
+<<<<<<< HEAD
 import 'features/verifikasi_berkas/verifikasi_berkas.dart';
 import 'features/verifikasi_pembayaran/verifikasi_pembayaran.dart';
+=======
+import 'features/verifikasi_berkas/domain/models/pendaftar.dart';
+import 'features/verifikasi_berkas/presentation/screens/verifikasi_berkas_screen.dart';
+import 'features/verifikasi_berkas/presentation/screens/zoom_dokumen_screen.dart';
+import 'features/verifikasi_berkas/presentation/widgets/tolak_dokumen_sheet.dart';
+import 'features/verifikasi_berkas/presentation/widgets/verifikasi_konfirmasi_dialog.dart';
+>>>>>>> c863751 (membuat filter dan zoom dokumen)
 import 'system/widgets/akses_ditolak_screen.dart';
 import 'system/widgets/konflik_409_screen.dart';
 import 'system/widgets/tanpa_koneksi_screen.dart';
@@ -47,15 +55,14 @@ class MyApp extends StatelessWidget {
       routes: {
         '/pendaftaran': (_) => const PendaftaranScreen(),
         '/fast-verify-berkas': (_) => const FastVerifyScreen(),
-        '/fast-verify-berkas/selesai': (_) => const FastVerifySelesaiScreen(
-              validCount: 18,
-              perluRevisiCount: 6,
-            ),
+        '/fast-verify-berkas/selesai': (_) =>
+            const FastVerifySelesaiScreen(validCount: 18, perluRevisiCount: 6),
         '/verifikasi-berkas': (_) =>
             const VerifikasiBerkasScreen(pendaftar: Pendaftar.dummyV1),
         '/verifikasi-berkas/siap-tolak': (_) =>
             const VerifikasiBerkasScreen(pendaftar: Pendaftar.dummyT3),
         '/verifikasi-berkas/perlu-revisi': (_) => const VerifikasiBerkasScreen(
+<<<<<<< HEAD
               pendaftar: Pendaftar.dummyT4,
               showSavedSnackbarOnOpen: true,
             ),
@@ -77,6 +84,11 @@ class MyApp extends StatelessWidget {
               tagihan: TagihanPembayaran.dummyVk6,
               showSavedToastOnOpen: true,
             ),
+=======
+          pendaftar: Pendaftar.dummyT4,
+          showSavedSnackbarOnOpen: true,
+        ),
+>>>>>>> c863751 (membuat filter dan zoom dokumen)
       },
     );
   }
@@ -105,26 +117,41 @@ class _PreviewLauncherScreen extends StatelessWidget {
             subtitle: 'Pilih halaman atau galeri komponen di bawah ini',
           ),
           const SizedBox(height: AppSpacing.space20),
-          const Text('Halaman Auth (lib/features/auth)', style: AppTextStyles.label),
+          const Text(
+            'Halaman Auth (lib/features/auth)',
+            style: AppTextStyles.label,
+          ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'H1 · Splash Screen',
             subtitle: 'splash_screen.dart (HM-01)',
-            badge: const PvBadge(label: 'HM-01', variant: PvBadgeVariant.info, compact: true),
+            badge: const PvBadge(
+              label: 'HM-01',
+              variant: PvBadgeVariant.info,
+              compact: true,
+            ),
             onTap: () => _open(context, const SplashScreen()),
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'L1 · Login (Kosong)',
             subtitle: 'login_screen.dart (HM-02)',
-            badge: const PvBadge(label: 'HM-02', variant: PvBadgeVariant.info, compact: true),
+            badge: const PvBadge(
+              label: 'HM-02',
+              variant: PvBadgeVariant.info,
+              compact: true,
+            ),
             onTap: () => _open(context, const LoginScreen()),
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'L2 · Login (Terisi)',
             subtitle: 'login_screen.dart dengan email & sandi terisi',
-            badge: const PvBadge(label: 'HM-02', variant: PvBadgeVariant.info, compact: true),
+            badge: const PvBadge(
+              label: 'HM-02',
+              variant: PvBadgeVariant.info,
+              compact: true,
+            ),
             onTap: () => _open(
               context,
               const LoginScreen(
@@ -137,7 +164,11 @@ class _PreviewLauncherScreen extends StatelessWidget {
           PvListItem(
             title: 'L3 · Login · Kredensial Salah',
             subtitle: 'login_error_screen.dart (HM-03)',
-            badge: const PvBadge(label: 'HM-03', variant: PvBadgeVariant.rejected, compact: true),
+            badge: const PvBadge(
+              label: 'HM-03',
+              variant: PvBadgeVariant.rejected,
+              compact: true,
+            ),
             onTap: () => _open(
               context,
               const LoginErrorScreen(initialPassword: 'salah123'),
@@ -147,80 +178,138 @@ class _PreviewLauncherScreen extends StatelessWidget {
           PvListItem(
             title: 'L4 · Setelah Logout',
             subtitle: 'login_screen.dart dengan banner info logout',
-            badge: const PvBadge(label: 'HM-02', variant: PvBadgeVariant.info, compact: true),
-            onTap: () => _open(
-              context,
-              const LoginScreen(showLogoutBanner: true),
+            badge: const PvBadge(
+              label: 'HM-02',
+              variant: PvBadgeVariant.info,
+              compact: true,
             ),
+            onTap: () =>
+                _open(context, const LoginScreen(showLogoutBanner: true)),
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'L5 · Verifikasi 2FA',
             subtitle: 'two_factor_screen.dart (HM-04)',
-            badge: const PvBadge(label: 'HM-04', variant: PvBadgeVariant.info, compact: true),
+            badge: const PvBadge(
+              label: 'HM-04',
+              variant: PvBadgeVariant.info,
+              compact: true,
+            ),
             onTap: () => _open(context, const TwoFactorScreen()),
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'N1 · Notifikasi',
             subtitle: 'notifikasi_screen.dart (HM-05)',
-            badge: const PvBadge(label: 'HM-05', variant: PvBadgeVariant.info, compact: true),
+            badge: const PvBadge(
+              label: 'HM-05',
+              variant: PvBadgeVariant.info,
+              compact: true,
+            ),
             onTap: () => _open(context, const NotifikasiScreen()),
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'R6 · Konfirmasi Logout',
             subtitle: 'logout_dialog.dart (HM-07)',
-            badge: const PvBadge(label: 'HM-07', variant: PvBadgeVariant.pending, compact: true),
+            badge: const PvBadge(
+              label: 'HM-07',
+              variant: PvBadgeVariant.pending,
+              compact: true,
+            ),
             onTap: () => LogoutDialog.show(context),
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'R2 · Profil Akun',
             subtitle: 'profil_screen.dart (HM-06)',
-            badge: const PvBadge(label: 'HM-06', variant: PvBadgeVariant.info, compact: true),
+            badge: const PvBadge(
+              label: 'HM-06',
+              variant: PvBadgeVariant.info,
+              compact: true,
+            ),
             onTap: () => _open(context, const ProfilScreen()),
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'H2 · 404 Halaman Tidak Ditemukan',
             subtitle: 'tidak_ditemukan_404_screen.dart',
-            badge: const PvBadge(label: '404', variant: PvBadgeVariant.rejected, compact: true),
+            badge: const PvBadge(
+              label: '404',
+              variant: PvBadgeVariant.rejected,
+              compact: true,
+            ),
             onTap: () => _open(context, const TidakDitemukan404Screen()),
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'C1 · Konflik Data 409',
             subtitle: 'konflik_409_screen.dart (HM-33)',
-            badge: const PvBadge(label: 'HM-33', variant: PvBadgeVariant.pending, compact: true),
+            badge: const PvBadge(
+              label: 'HM-33',
+              variant: PvBadgeVariant.pending,
+              compact: true,
+            ),
             onTap: () => _open(context, const Konflik409Screen()),
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'C2 · Tanpa Koneksi',
             subtitle: 'tanpa_koneksi_screen.dart (HM-35)',
-            badge: const PvBadge(label: 'HM-35', variant: PvBadgeVariant.pending, compact: true),
+            badge: const PvBadge(
+              label: 'HM-35',
+              variant: PvBadgeVariant.pending,
+              compact: true,
+            ),
             onTap: () => _open(context, const TanpaKoneksiScreen()),
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'C3 · Akses Ditolak 403',
             subtitle: 'akses_ditolak_screen.dart (HM-36)',
-            badge: const PvBadge(label: 'HM-36', variant: PvBadgeVariant.rejected, compact: true),
+            badge: const PvBadge(
+              label: 'HM-36',
+              variant: PvBadgeVariant.rejected,
+              compact: true,
+            ),
             onTap: () => _open(context, const AksesDitolakScreen()),
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'P1 · Daftar Pendaftaran',
             subtitle: 'pendaftaran_screen.dart (Filter & Fast Verify)',
-            badge: const PvBadge(label: 'P1', variant: PvBadgeVariant.info, compact: true),
+            badge: const PvBadge(
+              label: 'P1',
+              variant: PvBadgeVariant.info,
+              compact: true,
+            ),
             onTap: () => _open(context, const PendaftaranScreen()),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'P4 · Filter Peminatan',
+            subtitle: 'pendaftaran_screen.dart (Pencarian & Filter Peminatan)',
+            badge: const PvBadge(
+              label: 'P4',
+              variant: PvBadgeVariant.info,
+              compact: true,
+            ),
+            onTap: () => _open(
+              context,
+              const PendaftaranScreen(
+                previewVariant: PendaftaranPreviewVariant.peminatanFilter,
+              ),
+            ),
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'P3 · Pendaftaran Kosong',
             subtitle: 'pendaftaran_screen.dart (Empty State)',
-            badge: const PvBadge(label: 'P3', variant: PvBadgeVariant.neutral, compact: true),
+            badge: const PvBadge(
+              label: 'P3',
+              variant: PvBadgeVariant.neutral,
+              compact: true,
+            ),
             onTap: () => _open(
               context,
               const PendaftaranScreen(
@@ -233,7 +322,11 @@ class _PreviewLauncherScreen extends StatelessWidget {
           PvListItem(
             title: 'P5 · Filter Status Diajukan',
             subtitle: 'pendaftaran_screen.dart (Diajukan baru)',
-            badge: const PvBadge(label: 'P5', variant: PvBadgeVariant.pending, compact: true),
+            badge: const PvBadge(
+              label: 'P5',
+              variant: PvBadgeVariant.pending,
+              compact: true,
+            ),
             onTap: () => _open(
               context,
               const PendaftaranScreen(
@@ -245,7 +338,11 @@ class _PreviewLauncherScreen extends StatelessWidget {
           PvListItem(
             title: 'V1 · Verifikasi Berkas (Diajukan)',
             subtitle: 'verifikasi_berkas_screen.dart (Andi Pratama)',
-            badge: const PvBadge(label: 'V1', variant: PvBadgeVariant.pending, compact: true),
+            badge: const PvBadge(
+              label: 'V1',
+              variant: PvBadgeVariant.pending,
+              compact: true,
+            ),
             onTap: () => _open(
               context,
               const VerifikasiBerkasScreen(pendaftar: Pendaftar.dummyV1),
@@ -253,9 +350,39 @@ class _PreviewLauncherScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
+            title: 'V2 · Zoom Dokumen',
+            subtitle: 'Penampil Berkas',
+            badge: const PvBadge(
+              label: 'V2',
+              variant: PvBadgeVariant.info,
+              compact: true,
+            ),
+            onTap: () => _open(
+              context,
+              const ZoomDokumenScreen(pendaftar: Pendaftar.dummyV1),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'V3 · Konfirmasi Terima',
+            subtitle: 'Dialog Konfirmasi Selesaikan Verifikasi',
+            badge: const PvBadge(
+              label: 'V3',
+              variant: PvBadgeVariant.approved,
+              compact: true,
+            ),
+            onTap: () =>
+                VerifikasiKonfirmasiDialog.show(context, Pendaftar.dummyV1),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
             title: 'V4 · Diterima & Masuk Kuota',
             subtitle: 'verifikasi_berkas_screen.dart + Snackbar tersimpan',
-            badge: const PvBadge(label: 'V4', variant: PvBadgeVariant.approved, compact: true),
+            badge: const PvBadge(
+              label: 'V4',
+              variant: PvBadgeVariant.approved,
+              compact: true,
+            ),
             onTap: () => _open(
               context,
               const VerifikasiBerkasScreen(
@@ -268,7 +395,11 @@ class _PreviewLauncherScreen extends StatelessWidget {
           PvListItem(
             title: 'V5 · Menunggu Kuota (Daftar Tunggu)',
             subtitle: 'verifikasi_berkas_screen.dart (Eko Saputra)',
-            badge: const PvBadge(label: 'V5', variant: PvBadgeVariant.neutral, compact: true),
+            badge: const PvBadge(
+              label: 'V5',
+              variant: PvBadgeVariant.neutral,
+              compact: true,
+            ),
             onTap: () => _open(
               context,
               const VerifikasiBerkasScreen(pendaftar: Pendaftar.dummyV5),
@@ -278,36 +409,63 @@ class _PreviewLauncherScreen extends StatelessWidget {
           PvListItem(
             title: 'T1–T2 · Form Penolakan Dokumen (KTP)',
             subtitle: 'tolak_dokumen_sheet.dart (Validasi Alasan)',
-            badge: const PvBadge(label: 'T1–T2', variant: PvBadgeVariant.rejected, compact: true),
+            badge: const PvBadge(
+              label: 'T1–T2',
+              variant: PvBadgeVariant.rejected,
+              compact: true,
+            ),
             onTap: () => TolakDokumenSheet.show(context, jenisDokumen: 'KTP'),
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'T3 · Verifikasi Berkas (Siap Konfirmasi Tolak)',
-            subtitle: 'verifikasi_berkas_screen.dart + konfirmasi_tolak_dialog.dart',
-            badge: const PvBadge(label: 'T3', variant: PvBadgeVariant.rejected, compact: true),
-            onTap: () => Navigator.of(context).pushNamed('/verifikasi-berkas/siap-tolak'),
+            subtitle:
+                'verifikasi_berkas_screen.dart + konfirmasi_tolak_dialog.dart',
+            badge: const PvBadge(
+              label: 'T3',
+              variant: PvBadgeVariant.rejected,
+              compact: true,
+            ),
+            onTap: () =>
+                Navigator.of(context)
+                    .pushNamed('/verifikasi-berkas/siap-tolak'),
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'T4 · Berkas Perlu Revisi (Ditolak Tersimpan)',
             subtitle: 'verifikasi_berkas_screen.dart + Banner & Snackbar',
-            badge: const PvBadge(label: 'T4', variant: PvBadgeVariant.rejected, compact: true),
-            onTap: () => Navigator.of(context).pushNamed('/verifikasi-berkas/perlu-revisi'),
+            badge: const PvBadge(
+              label: 'T4',
+              variant: PvBadgeVariant.rejected,
+              compact: true,
+            ),
+            onTap: () =>
+                Navigator.of(context)
+                    .pushNamed('/verifikasi-berkas/perlu-revisi'),
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'FV1–FV11 · Fast Verify Berkas',
             subtitle: 'fast_verify_screen.dart (24 pendaftar antrean)',
-            badge: const PvBadge(label: 'FV1–11', variant: PvBadgeVariant.info, compact: true),
+            badge: const PvBadge(
+              label: 'FV1–11',
+              variant: PvBadgeVariant.info,
+              compact: true,
+            ),
             onTap: () => Navigator.of(context).pushNamed('/fast-verify-berkas'),
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
             title: 'FV9 · Fast Verify Selesai',
-            subtitle: 'fast_verify_selesai_screen.dart (18 Valid · 6 Perlu Revisi)',
-            badge: const PvBadge(label: 'FV9', variant: PvBadgeVariant.approved, compact: true),
-            onTap: () => Navigator.of(context).pushNamed('/fast-verify-berkas/selesai'),
+            subtitle:
+                'fast_verify_selesai_screen.dart (18 Valid · 6 Perlu Revisi)',
+            badge: const PvBadge(
+              label: 'FV9',
+              variant: PvBadgeVariant.approved,
+              compact: true,
+            ),
+            onTap: () =>
+                Navigator.of(context).pushNamed('/fast-verify-berkas/selesai'),
           ),
           const SizedBox(height: AppSpacing.space24),
           const Text(
@@ -362,7 +520,11 @@ class _PreviewLauncherScreen extends StatelessWidget {
           PvListItem(
             title: 'Galeri Core Widgets',
             subtitle: 'AppBar, BottomNav, Badge, Button, Card, Banner, Sheet',
-            badge: const PvBadge(label: '10 Widget', variant: PvBadgeVariant.approved, compact: true),
+            badge: const PvBadge(
+              label: '10 Widget',
+              variant: PvBadgeVariant.approved,
+              compact: true,
+            ),
             onTap: () => _open(context, const _WidgetGalleryScreen()),
           ),
         ],
@@ -435,7 +597,11 @@ class _WidgetGalleryScreenState extends State<_WidgetGalleryScreen> {
             runSpacing: AppSpacing.space8,
             children: [
               PvBadge(label: 'Menunggu', variant: PvBadgeVariant.pending),
-              PvBadge(label: 'Diterima', variant: PvBadgeVariant.approved, icon: Icons.check_rounded),
+              PvBadge(
+                label: 'Diterima',
+                variant: PvBadgeVariant.approved,
+                icon: Icons.check_rounded,
+              ),
               PvBadge(label: 'Ditolak', variant: PvBadgeVariant.rejected),
               PvBadge(label: 'Info', variant: PvBadgeVariant.info),
             ],

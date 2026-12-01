@@ -26,6 +26,19 @@ class PvListItem extends StatelessWidget {
   final bool showChevron;
   final VoidCallback? onTap;
 
+  List<Widget> _buildMeta() {
+    if (meta == null || meta!.isEmpty) return const [];
+    return [
+      const SizedBox(height: 2),
+      Text(
+        meta!,
+        style: AppTextStyles.caption,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     return PvCard(
@@ -33,10 +46,7 @@ class PvListItem extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
-          if (leading != null) ...[
-            leading!,
-            const SizedBox(width: 12),
-          ],
+          if (leading != null) ...[leading!, const SizedBox(width: 12)],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,15 +65,7 @@ class PvListItem extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (meta != null && meta!.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    meta!,
-                    style: AppTextStyles.caption,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                ..._buildMeta(),
               ],
             ),
           ),
@@ -72,7 +74,7 @@ class PvListItem extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (badge != null) badge!,
+              ?badge,
               if (badge != null && showChevron) const SizedBox(height: 6),
               if (showChevron)
                 const Icon(

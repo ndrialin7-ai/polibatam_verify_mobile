@@ -35,10 +35,14 @@ class VerifikasiDokumenSection extends StatelessWidget {
               color: AppColors.textSecondary,
             ),
             const SizedBox(width: AppSpacing.space4),
-            Text(
-              'Ketuk dokumen \u2192 Valid / Tolak',
-              style: AppTextStyles.micro.copyWith(
-                color: AppColors.textSecondary,
+            Flexible(
+              child: Text(
+                'Ketuk dokumen \u2192 Valid / Tolak',
+                style: AppTextStyles.micro.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],

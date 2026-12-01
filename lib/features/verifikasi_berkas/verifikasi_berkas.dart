@@ -1,6 +1,3 @@
-/// Barrel export untuk fitur Verifikasi Berkas (V1–V5 & T1–T4).
-library verifikasi_berkas;
-
 export 'domain/models/pendaftar.dart';
 export 'presentation/screens/verifikasi_berkas_screen.dart';
 export 'presentation/screens/zoom_dokumen_screen.dart';

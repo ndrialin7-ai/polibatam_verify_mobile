@@ -1,6 +1,3 @@
-/// Barrel export untuk modul Auth dan halaman terkait (Profil & 404).
-library auth;
-
 export 'presentation/screens/login_error_screen.dart';
 export 'presentation/screens/login_screen.dart';
 export 'presentation/screens/logout_dialog.dart';
@@ -12,4 +9,3 @@ export '../../system/widgets/akses_ditolak_screen.dart';
 export '../../system/widgets/konflik_409_screen.dart';
 export '../../system/widgets/tanpa_koneksi_screen.dart';
 export '../../system/widgets/tidak_ditemukan_404_screen.dart';
-
