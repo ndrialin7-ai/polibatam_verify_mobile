@@ -24,6 +24,7 @@ import 'features/notifikasi/presentation/screens/notifikasi_screen.dart';
 import 'features/pendaftaran/presentation/screens/pendaftaran_screen.dart';
 import 'features/profil/presentation/screens/profil_screen.dart';
 import 'features/verifikasi_berkas/verifikasi_berkas.dart';
+import 'features/verifikasi_pembayaran/verifikasi_pembayaran.dart';
 import 'system/widgets/akses_ditolak_screen.dart';
 import 'system/widgets/konflik_409_screen.dart';
 import 'system/widgets/tanpa_koneksi_screen.dart';
@@ -57,6 +58,24 @@ class MyApp extends StatelessWidget {
         '/verifikasi-berkas/perlu-revisi': (_) => const VerifikasiBerkasScreen(
               pendaftar: Pendaftar.dummyT4,
               showSavedSnackbarOnOpen: true,
+            ),
+        '/verifikasi-pembayaran/vk1': (_) =>
+            const DetailPembayaranScreen(tagihan: TagihanPembayaran.dummyVk1),
+        '/verifikasi-pembayaran/vk2': (_) =>
+            const ZoomBuktiTransferScreen(tagihan: TagihanPembayaran.dummyVk1),
+        '/verifikasi-pembayaran/vk3': (_) => const DetailPembayaranScreen(
+              tagihan: TagihanPembayaran.dummyVk1,
+              openKonfirmasiLunasOnOpen: true,
+            ),
+        '/verifikasi-pembayaran/vk4': (_) => const DetailPembayaranScreen(
+              tagihan: TagihanPembayaran.dummyVk4,
+              showSavedToastOnOpen: true,
+            ),
+        '/verifikasi-pembayaran/vk5': (_) =>
+            const DetailPembayaranScreen(tagihan: TagihanPembayaran.dummyVk5),
+        '/verifikasi-pembayaran/vk6': (_) => const DetailPembayaranScreen(
+              tagihan: TagihanPembayaran.dummyVk6,
+              showSavedToastOnOpen: true,
             ),
       },
     );
@@ -289,6 +308,53 @@ class _PreviewLauncherScreen extends StatelessWidget {
             subtitle: 'fast_verify_selesai_screen.dart (18 Valid · 6 Perlu Revisi)',
             badge: const PvBadge(label: 'FV9', variant: PvBadgeVariant.approved, compact: true),
             onTap: () => Navigator.of(context).pushNamed('/fast-verify-berkas/selesai'),
+          ),
+          const SizedBox(height: AppSpacing.space24),
+          const Text(
+            'Verifikasi Pembayaran (lib/features/verifikasi_pembayaran)',
+            style: AppTextStyles.label,
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'VK1 · Verifikasi Pembayaran',
+            subtitle: 'detail_pembayaran_screen.dart (HM-25 · Siap diputuskan)',
+            badge: const PvBadge(label: 'VK1', variant: PvBadgeVariant.pending, compact: true),
+            onTap: () => Navigator.of(context).pushNamed('/verifikasi-pembayaran/vk1'),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'VK2 · Zoom Bukti Transfer',
+            subtitle: 'zoom_bukti_transfer_screen.dart (HM-25 · Tanpa simpan)',
+            badge: const PvBadge(label: 'VK2', variant: PvBadgeVariant.info, compact: true),
+            onTap: () => Navigator.of(context).pushNamed('/verifikasi-pembayaran/vk2'),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'VK3 · Konfirmasi Tandai Lunas',
+            subtitle: 'konfirmasi_lunas_dialog.dart (HM-27)',
+            badge: const PvBadge(label: 'VK3', variant: PvBadgeVariant.info, compact: true),
+            onTap: () => Navigator.of(context).pushNamed('/verifikasi-pembayaran/vk3'),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'VK4 · Lunas Tersimpan · NPD Terbit',
+            subtitle: 'detail_pembayaran_screen.dart + lunas_tersimpan_widget.dart (HM-28)',
+            badge: const PvBadge(label: 'VK4', variant: PvBadgeVariant.approved, compact: true),
+            onTap: () => Navigator.of(context).pushNamed('/verifikasi-pembayaran/vk4'),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'VK5 · Verifikasi Biaya Formulir (Gerbang Ganda)',
+            subtitle: 'detail_pembayaran_screen.dart (Berkas belum Valid · BR-39)',
+            badge: const PvBadge(label: 'VK5', variant: PvBadgeVariant.neutral, compact: true),
+            onTap: () => Navigator.of(context).pushNamed('/verifikasi-pembayaran/vk5'),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'VK6 · Pembayaran Semester 2',
+            subtitle: 'detail_pembayaran_screen.dart (Lunas · Aktif Semester 2)',
+            badge: const PvBadge(label: 'VK6', variant: PvBadgeVariant.approved, compact: true),
+            onTap: () => Navigator.of(context).pushNamed('/verifikasi-pembayaran/vk6'),
           ),
           const SizedBox(height: AppSpacing.space24),
           const Text('Komponen & Tema (lib/core)', style: AppTextStyles.label),

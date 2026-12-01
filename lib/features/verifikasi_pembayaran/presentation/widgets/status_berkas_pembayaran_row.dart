@@ -23,7 +23,7 @@ class StatusBerkasPembayaranRow extends StatelessWidget {
     };
 
     final pembayaranVariant = switch (tagihan.statusPembayaran) {
-      StatusPembayaran.valid => PvBadgeVariant.approved,
+      StatusPembayaran.lunas => PvBadgeVariant.approved,
       StatusPembayaran.menungguVerifikasi => PvBadgeVariant.pending,
       StatusPembayaran.ditolak => PvBadgeVariant.rejected,
     };

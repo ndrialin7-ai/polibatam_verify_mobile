@@ -69,11 +69,11 @@ class _TolakPembayaranSheetState extends State<TolakPembayaranSheet> {
   }
 
   void _submit() {
-    if (_selectedAlasan.isEmpty) {
+    final catatan = _catatanController.text.trim();
+    if (_selectedAlasan.isEmpty && catatan.isEmpty) {
       setState(() => _showValidationError = true);
       return;
     }
-    final catatan = _catatanController.text.trim();
     Navigator.of(context).pop(
       TolakPembayaranResult(
         alasan: _selectedAlasan.toList(),

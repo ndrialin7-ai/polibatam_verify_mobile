@@ -19,10 +19,10 @@ enum StatusBerkasPembayaran {
   final String label;
 }
 
-/// Status verifikasi pembayaran tagihan.
+/// Status verifikasi pembayaran tagihan (sesuai status resmi Tagihan).
 enum StatusPembayaran {
   menungguVerifikasi('Menunggu Verifikasi'),
-  valid('Valid'),
+  lunas('Lunas'),
   ditolak('Ditolak');
 
   const StatusPembayaran(this.label);
@@ -176,8 +176,8 @@ class TagihanPembayaran {
     namaPengirim: 'Andi Pratama \u00b7 BNI \u2022\u20224521',
     tanggalTransfer: '16 Nov 2026',
     statusBerkas: StatusBerkasPembayaran.valid,
-    statusPembayaran: StatusPembayaran.valid,
-    statusDaftarLabel: 'Valid',
+    statusPembayaran: StatusPembayaran.lunas,
+    statusDaftarLabel: 'Lunas',
     statusDaftarBadgeVariant: PvBadgeVariant.approved,
     npd: 'MC-2026-RPL-0001',
     bannerText: 'Lunas \u00b7 NPD MC-2026-RPL-0001 terbit',
@@ -229,12 +229,12 @@ class TagihanPembayaran {
     namaPengirim: 'Andi Pratama \u00b7 BNI \u2022\u20224521 \u00b7 16 Nov',
     tanggalTransfer: '16 Nov 2026',
     statusBerkas: StatusBerkasPembayaran.valid,
-    statusPembayaran: StatusPembayaran.valid,
-    statusDaftarLabel: 'Valid',
+    statusPembayaran: StatusPembayaran.lunas,
+    statusDaftarLabel: 'Lunas',
     statusDaftarBadgeVariant: PvBadgeVariant.approved,
     npd: 'MC-2026-RPL-0001',
     isSemester2: true,
-    bannerText: 'Status semester diperbarui \u00b7 Semester 2 aktif',
+    bannerText: 'Status semester diperbarui \u00b7 Aktif Semester 2',
     riwayat: [
       RiwayatPembayaranEntry(
         waktu: 'Budi Santoso \u00b7 19 Nov 2026 09:15',
@@ -242,7 +242,7 @@ class TagihanPembayaran {
       ),
       RiwayatPembayaranEntry(
         waktu: 'Budi Santoso \u00b7 20 Feb 2027 10:05',
-        deskripsi: 'Pembayaran Semester 2 diterima \u00b7 Semester 2 aktif',
+        deskripsi: 'Pembayaran Semester 2 Lunas \u00b7 Aktif Semester 2',
       ),
     ],
   );
