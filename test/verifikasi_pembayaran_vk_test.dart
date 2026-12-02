@@ -105,11 +105,12 @@ void main() {
     );
     expect(find.text('Biaya Semester 2'), findsOneWidget);
     expect(find.text('Lunas'), findsOneWidget);
-    expect(
-      find.text('Status semester diperbarui \u00b7 Aktif Semester 2'),
-      findsOneWidget,
-    );
-    expect(find.text('Semester 2 Andi Pratama Lunas'), findsOneWidget);
+    final banner = find.text('Status semester diperbarui \u00b7 Aktif Semester 2');
+    await tester.scrollUntilVisible(banner, 200);
+    expect(banner, findsOneWidget);
+    final toast = find.text('Semester 2 Andi Pratama Lunas');
+    await tester.scrollUntilVisible(toast, 200);
+    expect(toast, findsOneWidget);
   });
 
   testWidgets('HM-26 & A-64: Tolak pembayaran mewajibkan alasan atau catatan',
@@ -125,7 +126,7 @@ void main() {
     await tester.tap(find.text('Tolak'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tolak Pembayaran'), findsOneWidget);
+    expect(find.byType(TolakPembayaranSheet), findsOneWidget);
 
     // Submit tanpa alasan -> muncul validasi.
     await tester.tap(find.text('Tolak Pembayaran').last);
@@ -144,7 +145,10 @@ void main() {
 
     expect(find.text('Ditolak'), findsOneWidget);
     expect(
-      find.text('Pembayaran Ditolak \u00b7 Nominal tidak sesuai'),
+      find.descendant(
+        of: find.byType(PembayaranStatusBanner),
+        matching: find.text('Pembayaran Ditolak \u00b7 Nominal tidak sesuai'),
+      ),
       findsOneWidget,
     );
   });

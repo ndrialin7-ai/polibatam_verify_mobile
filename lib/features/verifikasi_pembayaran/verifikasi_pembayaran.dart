@@ -1,5 +1,4 @@
-/// Barrel export untuk fitur Verifikasi Pembayaran (VK1–VK6 / HM-25–HM-28).
-library verifikasi_pembayaran;
+// Barrel export untuk fitur Verifikasi Pembayaran (VK1–VK6 / HM-25–HM-28).
 
 export 'domain/models/tagihan_pembayaran.dart';
 export 'presentation/screens/detail_pembayaran_screen.dart';
