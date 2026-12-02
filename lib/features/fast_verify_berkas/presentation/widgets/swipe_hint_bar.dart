@@ -5,24 +5,31 @@ import '../../../../core/theme/app_text_styles.dart';
 
 /// Teks petunjuk arah geser di bawah kartu Fast Verify (FV2).
 class SwipeHintBar extends StatelessWidget {
-  const SwipeHintBar({super.key});
+  const SwipeHintBar({
+    super.key,
+    this.leftLabel = 'Tolak dokumen',
+    this.rightLabel = 'Valid',
+  });
+
+  final String leftLabel;
+  final String rightLabel;
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       children: [
         Expanded(
           child: Text(
-            '\u2039 Geser kiri: Tolak dokumen',
+            '‹ Geser kiri: $leftLabel',
             style: AppTextStyles.micro,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        SizedBox(width: AppSpacing.space8),
+        const SizedBox(width: AppSpacing.space8),
         Expanded(
           child: Text(
-            'Geser kanan: Valid \u203a',
+            'Geser kanan: $rightLabel ›',
             style: AppTextStyles.micro,
             textAlign: TextAlign.right,
             maxLines: 1,

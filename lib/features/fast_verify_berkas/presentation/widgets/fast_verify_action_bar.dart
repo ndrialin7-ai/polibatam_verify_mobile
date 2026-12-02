@@ -10,11 +10,15 @@ class FastVerifyActionBar extends StatelessWidget {
     required this.onTolak,
     required this.onValid,
     this.isBusy = false,
+    this.tolakLabel = 'Tolak dokumen',
+    this.validLabel = 'Valid',
   });
 
   final VoidCallback onTolak;
   final VoidCallback onValid;
   final bool isBusy;
+  final String tolakLabel;
+  final String validLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +26,7 @@ class FastVerifyActionBar extends StatelessWidget {
       children: [
         Expanded(
           child: PvButton(
-            label: 'Tolak dokumen',
+            label: tolakLabel,
             variant: PvButtonVariant.danger,
             size: PvButtonSize.medium,
             onPressed: isBusy ? null : onTolak,
@@ -31,7 +35,7 @@ class FastVerifyActionBar extends StatelessWidget {
         const SizedBox(width: AppSpacing.space12),
         Expanded(
           child: PvButton(
-            label: 'Valid',
+            label: validLabel,
             variant: PvButtonVariant.primary,
             size: PvButtonSize.medium,
             onPressed: isBusy ? null : onValid,

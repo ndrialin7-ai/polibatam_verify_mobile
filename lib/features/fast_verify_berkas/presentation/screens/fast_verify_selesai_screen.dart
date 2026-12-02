@@ -14,10 +14,12 @@ class FastVerifySelesaiScreen extends StatelessWidget {
     required this.perluRevisiCount,
     this.onKembaliDashboard,
     this.onLihatPendaftaran,
+    this.ringkasan,
   });
 
   final int validCount;
   final int perluRevisiCount;
+  final String? ringkasan;
   final VoidCallback? onKembaliDashboard;
   final VoidCallback? onLihatPendaftaran;
 
@@ -59,7 +61,8 @@ class FastVerifySelesaiScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.space8),
                 Text(
-                  'Sesi ini: $validCount Valid \u00b7 $perluRevisiCount Perlu Revisi',
+                  ringkasan ??
+                      'Sesi ini: $validCount Valid \u00b7 $perluRevisiCount Perlu Revisi',
                   style: AppTextStyles.bodyMuted,
                   textAlign: TextAlign.center,
                 ),

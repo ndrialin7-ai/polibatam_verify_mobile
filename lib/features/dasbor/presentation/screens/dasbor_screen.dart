@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/pv_app_bar.dart';
+import '../../../../core/widgets/pv_toast.dart';
 import '../../../fast_verify_berkas/fast_verify_berkas.dart';
 import '../../../fast_verify_pembayaran/presentation/screens/kartu_tagihan_screen.dart';
 import '../../../notifikasi/presentation/screens/notifikasi_screen.dart';
@@ -60,6 +61,9 @@ class _DasborScreenState extends State<DasborScreen> {
       ),
     );
   }
+
+  void _toastFilter(String label, String value) =>
+      PvToast.show(context, '$label: $value diterapkan', type: PvToastType.info);
 
   void _openDaftar() {
     widget.onOpenDaftar?.call();
@@ -121,10 +125,18 @@ class _DasborScreenState extends State<DasborScreen> {
                 selectedPeriode: _selectedPeriode,
                 selectedJenis: _selectedJenis,
                 selectedPeminatan: _selectedPeminatan,
-                onPeriodeChanged: (v) => setState(() => _selectedPeriode = v),
-                onJenisChanged: (v) => setState(() => _selectedJenis = v),
-                onPeminatanChanged: (v) =>
-                    setState(() => _selectedPeminatan = v),
+                onPeriodeChanged: (v) {
+                  setState(() => _selectedPeriode = v);
+                  _toastFilter('Periode', v);
+                },
+                onJenisChanged: (v) {
+                  setState(() => _selectedJenis = v);
+                  _toastFilter('Jenis', v);
+                },
+                onPeminatanChanged: (v) {
+                  setState(() => _selectedPeminatan = v);
+                  _toastFilter('Peminatan', v);
+                },
               ),
               const SizedBox(height: AppSpacing.space16),
               Row(
@@ -154,12 +166,17 @@ class _DasborScreenState extends State<DasborScreen> {
               const SizedBox(height: AppSpacing.space12),
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: StatCard(
                       value: '7',
                       label: 'Lunas hari ini',
                       icon: Icons.check_rounded,
                       iconColor: AppColors.success,
+                      onTap: () => PvToast.show(
+                        context,
+                        '7 pembayaran sudah Lunas hari ini',
+                        type: PvToastType.info,
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.space12),

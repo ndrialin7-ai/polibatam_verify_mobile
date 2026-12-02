@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/pv_toast.dart';
 import 'pv_system_status_view.dart';
 
 /// H2 · 404 — halaman sistem ketika tautan kedaluwarsa atau halaman tidak ditemukan.
@@ -23,7 +24,9 @@ class TidakDitemukan404Screen extends StatelessWidget {
       primaryLabel: 'Kembali Ke Beranda',
       secondaryLabel: 'Segarkan Halaman',
       onPrimaryPressed: onBackHome,
-      onSecondaryPressed: onRefresh ?? () {},
+      onSecondaryPressed: onRefresh ??
+          () => PvToast.show(context, 'Halaman disegarkan',
+              type: PvToastType.info),
     );
   }
 }

@@ -28,12 +28,17 @@ void main() {
 
     await _login(tester, 'salah@gmail.com', 'x');
     expect(find.byType(LoginErrorScreen), findsOneWidget);
+    expect(find.text('Email atau kata sandi salah'), findsOneWidget);
 
     await _login(tester, 'rina.lestari@polibatam.ac.id', 'password123');
     await tester.enterText(find.byType(TextField), '123456');
     await tester.tap(find.text('Verifikasi'));
     await tester.pumpAndSettle();
     expect(find.byType(DasborScreen), findsOneWidget);
+    expect(
+      find.text('Login berhasil · Selamat datang, Rina Lestari'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Pendaftaran').last);
     await tester.pumpAndSettle();

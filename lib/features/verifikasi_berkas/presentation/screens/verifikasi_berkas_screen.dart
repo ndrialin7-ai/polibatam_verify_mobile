@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/pv_app_bar.dart';
 import '../../../../core/widgets/pv_bottom_sheet.dart';
 import '../../../../core/widgets/pv_button.dart';
+import '../../../../core/widgets/pv_toast.dart';
 import '../../domain/models/pendaftar.dart';
 import '../widgets/berkas_perlu_revisi_banner.dart';
 import '../widgets/konfirmasi_tolak_dialog.dart';
@@ -48,34 +48,7 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
     }
   }
 
-  void _showSavedSnackbar() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: AppColors.successBg,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
-          side: const BorderSide(color: AppColors.successBorder, width: 1),
-        ),
-        content: Row(
-          children: [
-            const Icon(
-              Icons.check_rounded,
-              size: 16,
-              color: AppColors.success,
-            ),
-            const SizedBox(width: AppSpacing.space8),
-            Text(
-              'Keputusan tersimpan',
-              style: AppTextStyles.labelCompact.copyWith(
-                color: AppColors.success,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  void _showSavedSnackbar() => PvToast.show(context, 'Keputusan tersimpan');
 
   Future<void> _openZoomDokumen(int index) async {
     final result = await Navigator.of(context).push<ZoomDokumenResult>(
@@ -146,6 +119,7 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
       );
       _pendaftar = _pendaftar.copyWith(dokumen: updatedDocs);
     });
+    PvToast.show(context, '${_pendaftar.dokumen[index].kode} ditandai Valid');
   }
 
   Future<void> _openTolakDokumenSheet(int index) async {
@@ -167,6 +141,7 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
       );
       _pendaftar = _pendaftar.copyWith(dokumen: updatedDocs);
     });
+    PvToast.show(context, '${doc.kode} ditolak', type: PvToastType.error);
   }
 
   String _buildTolakRiwayatDeskripsi() {

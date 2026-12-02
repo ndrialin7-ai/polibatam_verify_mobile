@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_bottom_nav.dart';
+import 'core/widgets/pv_toast.dart';
 import 'features/auth/presentation/screens/login_error_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/splash_screen.dart';
 import 'features/auth/presentation/screens/two_factor_screen.dart';
 import 'features/dasbor/presentation/screens/dasbor_screen.dart';
+import 'features/fast_verify_pembayaran/presentation/screens/kartu_tagihan_screen.dart';
 import 'features/pendaftaran/presentation/screens/pendaftaran_screen.dart';
 import 'features/profil/presentation/screens/profil_screen.dart';
 import 'features/verifikasi_berkas/verifikasi_berkas.dart';
@@ -76,8 +78,12 @@ class _LoginPageState extends State<_LoginPage> {
         email.toLowerCase().endsWith('@polibatam.ac.id') && password.length >= 6;
     if (!valid) {
       setState(() => _hasError = true);
+      PvToast.show(context, 'Email atau kata sandi salah',
+          type: PvToastType.error);
       return;
     }
+    PvToast.show(context, 'Masukkan kode 2FA untuk melanjutkan',
+        type: PvToastType.info);
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => _TwoFactorPage(petugas: _Petugas.fromEmail(email)),
@@ -103,11 +109,11 @@ class _TwoFactorPage extends StatelessWidget {
     return TwoFactorScreen(
       onVerify: (code) {
         if (code.length != 6) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Masukkan 6 digit kode verifikasi.')),
-          );
+          PvToast.show(context, 'Masukkan 6 digit kode verifikasi',
+              type: PvToastType.error);
           return;
         }
+        PvToast.show(context, 'Login berhasil · Selamat datang, ${petugas.nama}');
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => _MainShell(petugas: petugas)),
           (_) => false,
@@ -149,6 +155,7 @@ class _MainShellState extends State<_MainShell> {
   }
 
   void _logout() {
+    PvToast.show(context, 'Anda telah keluar', type: PvToastType.info);
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const _LoginPage(afterLogout: true)),
       (_) => false,
@@ -171,6 +178,13 @@ class _MainShellState extends State<_MainShell> {
           PendaftaranScreen(
             showBottomNav: false,
             onSelectItem: _openPendaftar,
+            onFastVerify: petugas.isKeuangan
+                ? () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const KartuTagihanScreen(),
+                      ),
+                    )
+                : null,
           ),
           ProfilScreen(
             nama: petugas.nama,

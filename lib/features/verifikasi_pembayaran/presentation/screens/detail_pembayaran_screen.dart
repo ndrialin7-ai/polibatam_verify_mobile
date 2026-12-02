@@ -6,6 +6,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/pv_app_bar.dart';
 import '../../../../core/widgets/pv_badge.dart';
 import '../../../../core/widgets/pv_button.dart';
+import '../../../../core/widgets/pv_toast.dart';
 import '../../../../system/widgets/konflik_409_screen.dart';
 import '../../domain/models/tagihan_pembayaran.dart';
 import '../widgets/bukti_transfer_section.dart';
@@ -176,6 +177,8 @@ class _DetailPembayaranScreenState extends State<DetailPembayaranScreen> {
       );
       _savedToastMessage = null;
     });
+    PvToast.show(context, 'Pembayaran ditolak · tersimpan',
+        type: PvToastType.error);
   }
 
   @override

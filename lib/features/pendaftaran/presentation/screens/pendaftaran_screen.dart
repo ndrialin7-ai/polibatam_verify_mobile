@@ -9,6 +9,7 @@ import '../../../../core/widgets/pv_bottom_nav.dart';
 import '../../../../core/widgets/pv_button.dart';
 import '../../../../core/widgets/pv_list_item.dart';
 import '../../../../core/widgets/pv_search_field.dart';
+import '../../../../core/widgets/pv_toast.dart';
 import '../../../fast_verify_berkas/presentation/screens/fast_verify_screen.dart';
 
 /// Pilihan status yang tersedia pada filter Pendaftaran.
@@ -214,6 +215,16 @@ class _PendaftaranScreenState extends State<PendaftaranScreen> {
       _selectedStatus = PendaftaranStatusFilter.semua;
       _selectedPeminatan = 'Semua Peminatan';
     });
+    PvToast.show(context, 'Filter direset', type: PvToastType.info);
+  }
+
+  void _applyFilter(VoidCallback change) {
+    setState(change);
+    PvToast.show(
+      context,
+      'Menampilkan ${_filteredItems.length} pendaftar',
+      type: PvToastType.info,
+    );
   }
 
   String get _peminatanTriggerLabel => _selectedPeminatan == 'Semua Peminatan'
@@ -289,9 +300,8 @@ class _PendaftaranScreenState extends State<PendaftaranScreen> {
                         selectedValue: _selectedStatus,
                         items: PendaftaranStatusFilter.values,
                         itemLabel: (item) => item.menuLabel,
-                        onSelected: (value) {
-                          setState(() => _selectedStatus = value);
-                        },
+                        onSelected: (value) =>
+                            _applyFilter(() => _selectedStatus = value),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.space8),
@@ -316,9 +326,8 @@ class _PendaftaranScreenState extends State<PendaftaranScreen> {
                   selectedValue: _selectedPeminatan,
                   items: PendaftaranScreen.peminatanOptions,
                   itemLabel: (item) => item,
-                  onSelected: (value) {
-                    setState(() => _selectedPeminatan = value);
-                  },
+                  onSelected: (value) =>
+                      _applyFilter(() => _selectedPeminatan = value),
                 ),
               ],
             ),

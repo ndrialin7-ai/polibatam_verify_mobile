@@ -31,10 +31,14 @@ class BuktiTransferSection extends StatelessWidget {
               color: AppColors.textSecondary,
             ),
             const SizedBox(width: AppSpacing.space4),
-            Text(
-              'Ketuk untuk memperbesar',
-              style: AppTextStyles.micro.copyWith(
-                color: AppColors.textSecondary,
+            Flexible(
+              child: Text(
+                'Ketuk untuk memperbesar',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.micro.copyWith(
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
           ],

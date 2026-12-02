@@ -1,6 +1,7 @@
 // HM-35
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/pv_toast.dart';
 import 'pv_system_status_view.dart';
 
 /// C2 · Tanpa Koneksi — halaman ketika perangkat tidak terhubung ke internet.
@@ -24,7 +25,9 @@ class TanpaKoneksiScreen extends StatelessWidget {
           'Periksa koneksi lalu coba lagi. Keputusan verifikasi hanya tersimpan setelah terkirim ke server.',
       primaryLabel: 'Coba Lagi',
       secondaryLabel: 'Kembali ke Dashboard',
-      onPrimaryPressed: onRetry ?? () {},
+      onPrimaryPressed: onRetry ??
+          () => PvToast.show(context, 'Masih belum terhubung ke internet',
+              type: PvToastType.error),
       onSecondaryPressed: onBackToDashboard,
     );
   }
