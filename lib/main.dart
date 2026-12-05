@@ -7,7 +7,8 @@ import 'features/auth/presentation/screens/login_error_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/splash_screen.dart';
 import 'features/auth/presentation/screens/two_factor_screen.dart';
-import 'features/dasbor/presentation/screens/dasbor_screen.dart';
+import 'features/dasbor/presentation/screens/dasbor_keuangan_screen.dart';
+import 'features/dasbor/presentation/screens/dasbor_silau_screen.dart';
 import 'features/fast_verify_pembayaran/presentation/screens/kartu_tagihan_screen.dart';
 import 'features/pendaftaran/presentation/screens/pendaftaran_screen.dart';
 import 'features/profil/presentation/screens/profil_screen.dart';
@@ -169,12 +170,17 @@ class _MainShellState extends State<_MainShell> {
       body: IndexedStack(
         index: _index,
         children: [
-          DasborScreen(
-            namaPetugas: petugas.nama,
-            subjudulPetugas: petugas.peran,
-            isKeuangan: petugas.isKeuangan,
-            onOpenDaftar: () => setState(() => _index = 1),
-          ),
+          petugas.isKeuangan
+              ? DasborKeuanganScreen(
+                  namaPetugas: petugas.nama,
+                  subjudulPetugas: '${petugas.peran} \u00b7 ',
+                  onOpenDaftar: () => setState(() => _index = 1),
+                )
+              : DasborSilauScreen(
+                  namaPetugas: petugas.nama,
+                  subjudulPetugas: 'Admin SILAU \u00b7 ',
+                  onOpenDaftar: () => setState(() => _index = 1),
+                ),
           PendaftaranScreen(
             showBottomNav: false,
             onSelectItem: _openPendaftar,
