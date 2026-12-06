@@ -69,7 +69,7 @@ class KonfirmasiTolakPembayaranDialog extends StatelessWidget {
                 const SizedBox(width: AppSpacing.space12),
                 Expanded(
                   child: PvButton(
-                    label: 'Tolak',
+                    label: 'Konfirmasi',
                     variant: PvButtonVariant.danger,
                     size: PvButtonSize.medium,
                     onPressed: () => Navigator.of(context).pop(true),

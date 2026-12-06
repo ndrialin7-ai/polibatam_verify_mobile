@@ -21,12 +21,21 @@ class PembayaranCard extends StatelessWidget {
         ? (tagihan.isSemester2 ? 'Semester 2' : 'Semester 1')
         : tagihan.jenisTagihan.ringkasLabel;
 
+    final (badgeLabel, badgeVariant) = switch (tagihan.statusPembayaran) {
+      StatusPembayaran.lunas => ('Lunas', PvBadgeVariant.approved),
+      StatusPembayaran.ditolak => ('Ditolak', PvBadgeVariant.rejected),
+      StatusPembayaran.menungguVerifikasi =>
+        tagihan.statusBerkas == StatusBerkasPembayaran.valid
+            ? ('Siap diputuskan', PvBadgeVariant.pending)
+            : (tagihan.statusDaftarLabel, tagihan.statusDaftarBadgeVariant),
+    };
+
     return PvListItem(
       title: tagihan.nama,
       subtitle: '$jenisLabel \u00b7 ${tagihan.nominalFormatted}',
       badge: PvBadge(
-        label: tagihan.statusDaftarLabel,
-        variant: tagihan.statusDaftarBadgeVariant,
+        label: badgeLabel,
+        variant: badgeVariant,
         compact: true,
       ),
       onTap: onTap,

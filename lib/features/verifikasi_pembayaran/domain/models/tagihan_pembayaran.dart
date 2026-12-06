@@ -290,14 +290,20 @@ class TagihanPembayaran {
       namaPengirim: 'Chandra Wijaya \u00b7 BRI \u2022\u20221209',
       tanggalTransfer: '17 Nov 2026',
       statusBerkas: StatusBerkasPembayaran.valid,
-      statusPembayaran: StatusPembayaran.menungguVerifikasi,
-      statusDaftarLabel: 'Siap diputuskan',
+      statusPembayaran: StatusPembayaran.lunas,
+      statusDaftarLabel: 'Lunas',
       statusDaftarBadgeVariant: PvBadgeVariant.approved,
+      npd: 'MC-2026-AKT-0003',
       npdKandidat: 'MC-2026-AKT-0003',
+      bannerText: 'Lunas \u00b7 NPD MC-2026-AKT-0003 terbit',
       riwayat: [
         RiwayatPembayaranEntry(
           waktu: 'Rina Lestari \u00b7 18 Nov 2026 11:30',
           deskripsi: 'Berkas Valid (3/3 dokumen) \u00b7 Masuk Kuota',
+        ),
+        RiwayatPembayaranEntry(
+          waktu: 'Budi Santoso \u00b7 19 Nov 2026 09:40',
+          deskripsi: 'Pembayaran Semester 1 diterima \u00b7 NPD MC-2026-AKT-0003 terbit',
         ),
       ],
     ),

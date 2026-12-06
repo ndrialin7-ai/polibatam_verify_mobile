@@ -144,7 +144,7 @@ class _ZoomBuktiTransferScreenState extends State<ZoomBuktiTransferScreen> {
                             ),
                             const SizedBox(height: AppSpacing.space8),
                             Text(
-                              tagihan.nominalFormatted,
+                              tagihan.nominalThumbnail,
                               style: AppTextStyles.headingLarge,
                             ),
                             const SizedBox(height: AppSpacing.space16),

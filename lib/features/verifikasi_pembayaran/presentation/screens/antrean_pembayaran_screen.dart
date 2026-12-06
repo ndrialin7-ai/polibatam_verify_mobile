@@ -54,6 +54,7 @@ class AntreanPembayaranScreen extends StatefulWidget {
 
 class _AntreanPembayaranScreenState extends State<AntreanPembayaranScreen> {
   late final TextEditingController _searchController;
+  late List<TagihanPembayaran> _items;
   late String _selectedPeminatan;
   late JenisTagihanFilter _selectedJenis;
 
@@ -61,8 +62,17 @@ class _AntreanPembayaranScreenState extends State<AntreanPembayaranScreen> {
   void initState() {
     super.initState();
     _searchController = TextEditingController(text: widget.initialQuery);
+    _items = List<TagihanPembayaran>.from(widget.items);
     _selectedPeminatan = widget.initialPeminatan;
     _selectedJenis = widget.initialJenis;
+  }
+
+  @override
+  void didUpdateWidget(covariant AntreanPembayaranScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.items != widget.items) {
+      _items = List<TagihanPembayaran>.from(widget.items);
+    }
   }
 
   @override
@@ -73,7 +83,7 @@ class _AntreanPembayaranScreenState extends State<AntreanPembayaranScreen> {
 
   List<TagihanPembayaran> get _filteredItems {
     final query = _searchController.text.trim().toLowerCase();
-    return widget.items.where((item) {
+    return _items.where((item) {
       final matchesQuery = query.isEmpty ||
           item.nama.toLowerCase().contains(query) ||
           item.noPendaftaran.toLowerCase().contains(query);
@@ -122,6 +132,16 @@ class _AntreanPembayaranScreenState extends State<AntreanPembayaranScreen> {
     );
   }
 
+  void _updateTagihan(TagihanPembayaran updated) {
+    final index = _items.indexWhere(
+      (item) => item.noPendaftaran == updated.noPendaftaran,
+    );
+    if (index == -1) return;
+    setState(() {
+      _items[index] = updated;
+    });
+  }
+
   void _openDetail(TagihanPembayaran tagihan) {
     if (widget.onSelectItem != null) {
       widget.onSelectItem!(tagihan);
@@ -129,7 +149,10 @@ class _AntreanPembayaranScreenState extends State<AntreanPembayaranScreen> {
     }
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => DetailPembayaranScreen(tagihan: tagihan),
+        builder: (_) => DetailPembayaranScreen(
+          tagihan: tagihan,
+          onTagihanChanged: _updateTagihan,
+        ),
       ),
     );
   }
