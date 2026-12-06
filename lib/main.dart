@@ -7,8 +7,7 @@ import 'features/auth/presentation/screens/login_error_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/splash_screen.dart';
 import 'features/auth/presentation/screens/two_factor_screen.dart';
-import 'features/dasbor/presentation/screens/dasbor_keuangan_screen.dart';
-import 'features/dasbor/presentation/screens/dasbor_silau_screen.dart';
+import 'features/dasbor/presentation/screens/dasbor_screen.dart';
 import 'features/fast_verify_pembayaran/presentation/screens/kartu_tagihan_screen.dart';
 import 'features/pendaftaran/presentation/screens/pendaftaran_screen.dart';
 import 'features/profil/presentation/screens/profil_screen.dart';
@@ -135,6 +134,15 @@ class _MainShell extends StatefulWidget {
 
 class _MainShellState extends State<_MainShell> {
   int _index = 0;
+  PendaftaranStatusFilter _pendaftaranStatus = PendaftaranStatusFilter.semua;
+  final List<PendaftaranItem> _pendaftarList = PendaftaranScreen.defaultItems;
+
+  void _navigateToPendaftaran(PendaftaranStatusFilter status) {
+    setState(() {
+      _pendaftaranStatus = status;
+      _index = 1;
+    });
+  }
 
   void _openPendaftar(PendaftaranItem item) {
     // shortcut: detail memakai data dummy per status sampai API pendaftar tersedia.
@@ -170,18 +178,19 @@ class _MainShellState extends State<_MainShell> {
       body: IndexedStack(
         index: _index,
         children: [
-          petugas.isKeuangan
-              ? DasborKeuanganScreen(
-                  namaPetugas: petugas.nama,
-                  subjudulPetugas: '${petugas.peran} \u00b7 ',
-                  onOpenDaftar: () => setState(() => _index = 1),
-                )
-              : DasborSilauScreen(
-                  namaPetugas: petugas.nama,
-                  subjudulPetugas: 'Admin SILAU \u00b7 ',
-                  onOpenDaftar: () => setState(() => _index = 1),
-                ),
+          DasborScreen(
+            namaPetugas: petugas.nama,
+            subjudulPetugas: petugas.isKeuangan ? petugas.peran : 'Admin SILAU',
+            isKeuangan: petugas.isKeuangan,
+            items: _pendaftarList,
+            onOpenDaftar: () =>
+                _navigateToPendaftaran(PendaftaranStatusFilter.semua),
+            onNavigateToPendaftaran: _navigateToPendaftaran,
+          ),
           PendaftaranScreen(
+            key: ValueKey(_pendaftaranStatus),
+            items: _pendaftarList,
+            initialStatus: _pendaftaranStatus,
             showBottomNav: false,
             onSelectItem: _openPendaftar,
             onFastVerify: petugas.isKeuangan
@@ -203,7 +212,12 @@ class _MainShellState extends State<_MainShell> {
       ),
       bottomNavigationBar: AppBottomNav(
         currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
+        onTap: (i) => setState(() {
+          if (i == 1) {
+            _pendaftaranStatus = PendaftaranStatusFilter.semua;
+          }
+          _index = i;
+        }),
       ),
     );
   }

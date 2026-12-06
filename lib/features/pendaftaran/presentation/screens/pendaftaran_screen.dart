@@ -12,14 +12,13 @@ import '../../../../core/widgets/pv_search_field.dart';
 import '../../../../core/widgets/pv_toast.dart';
 import '../../../fast_verify_berkas/presentation/screens/fast_verify_screen.dart';
 
-/// Pilihan status yang tersedia pada filter Pendaftaran.
 enum PendaftaranStatusFilter {
   semua('Semua', 'Semua'),
-  diajukanBaru('Menunggu Verifikasi', 'Menunggu Verifikasi'),
-  valid('Diterima', 'Diterima'),
-  perluRevisi('Ditolak', 'Ditolak'),
-  revisiMasuk('Revisi', 'Revisi'),
-  daftarTunggu('Menunggu Kuota', 'Menunggu Kuota');
+  diajukanBaru('Diajukan baru', 'Diajukan'),
+  valid('Valid', 'Valid'),
+  perluRevisi('Perlu Revisi', 'Perlu Revisi'),
+  revisiMasuk('Revisi masuk', 'Revisi Masuk'),
+  daftarTunggu('Daftar Tunggu', 'Daftar Tunggu');
 
   const PendaftaranStatusFilter(this.menuLabel, this.chipLabel);
 
@@ -62,6 +61,32 @@ class PendaftaranItem {
   }
 }
 
+/// Helper statistik untuk menghitung total pendaftar dan jumlah per status.
+extension PendaftaranItemStats on List<PendaftaranItem> {
+  int get totalPendaftar => length;
+
+  int countByStatus(PendaftaranStatusFilter status) {
+    if (status == PendaftaranStatusFilter.semua) {
+      return length;
+    }
+    return where((item) => item.status == status).length;
+  }
+
+  int get totalDiajukanBaru =>
+      countByStatus(PendaftaranStatusFilter.diajukanBaru);
+
+  int get totalValid => countByStatus(PendaftaranStatusFilter.valid);
+
+  int get totalPerluRevisi =>
+      countByStatus(PendaftaranStatusFilter.perluRevisi);
+
+  int get totalRevisiMasuk =>
+      countByStatus(PendaftaranStatusFilter.revisiMasuk);
+
+  int get totalDaftarTunggu =>
+      countByStatus(PendaftaranStatusFilter.daftarTunggu);
+}
+
 /// P1, P3–P5 · Halaman Daftar Pendaftaran dengan filter dan Empty State.
 class PendaftaranScreen extends StatefulWidget {
   const PendaftaranScreen({
@@ -89,11 +114,11 @@ class PendaftaranScreen extends StatefulWidget {
 
   static const List<String> peminatanOptions = [
     'Semua Peminatan',
-    'Data Science',
-    'Cyber Security',
-    'Web Development',
-    'UI/UX Design',
-    'Internet of Things',
+    'Rekayasa Perangkat Lunak',
+    'Rekayasa Multimedia',
+    'Akuntansi',
+    'Administrasi Bisnis',
+    'Teknik Mesin',
   ];
 
   static const List<PendaftaranItem> defaultItems = [
@@ -113,7 +138,7 @@ class PendaftaranScreen extends StatefulWidget {
     ),
     PendaftaranItem(
       nama: 'Chandra Wijaya',
-      noPendaftaran: 'PV-2026-000120',
+      noPendaftaran: 'PV-2026-000123',
       peminatan: 'Akuntansi',
       peminatanDisplay: 'Akuntansi',
       status: PendaftaranStatusFilter.valid,
@@ -135,37 +160,16 @@ class PendaftaranScreen extends StatefulWidget {
     PendaftaranItem(
       nama: 'Fadli Nugraha',
       noPendaftaran: 'PV-2026-000153',
-      peminatan: 'Data Science',
-      peminatanDisplay: 'Data Science',
+      peminatan: 'Teknik Mesin',
+      peminatanDisplay: 'Teknik Mesin',
       status: PendaftaranStatusFilter.diajukanBaru,
     ),
     PendaftaranItem(
       nama: 'Gita Permata',
       noPendaftaran: 'PV-2026-000164',
-      peminatan: 'Cyber Security',
-      peminatanDisplay: 'Cyber Security',
-      status: PendaftaranStatusFilter.valid,
-    ),
-    PendaftaranItem(
-      nama: 'Hana Ramadhan',
-      noPendaftaran: 'PV-2026-000175',
-      peminatan: 'Web Development',
-      peminatanDisplay: 'Web Development',
-      status: PendaftaranStatusFilter.perluRevisi,
-    ),
-    PendaftaranItem(
-      nama: 'Irfan Maulana',
-      noPendaftaran: 'PV-2026-000186',
-      peminatan: 'UI/UX Design',
-      peminatanDisplay: 'UI/UX Design',
+      peminatan: 'Akuntansi',
+      peminatanDisplay: 'Akuntansi',
       status: PendaftaranStatusFilter.revisiMasuk,
-    ),
-    PendaftaranItem(
-      nama: 'Jihan Prameswari',
-      noPendaftaran: 'PV-2026-000197',
-      peminatan: 'Internet of Things',
-      peminatanDisplay: 'Internet of Things',
-      status: PendaftaranStatusFilter.daftarTunggu,
     ),
   ];
 
@@ -283,11 +287,7 @@ class _PendaftaranScreenState extends State<PendaftaranScreen> {
               children: [
                 PvSearchField(
                   controller: _searchController,
-                  hintText:
-                      widget.previewVariant ==
-                          PendaftaranPreviewVariant.peminatanFilter
-                      ? 'Cari nama atau pendaftaran'
-                      : 'Cari nama atau no. pendaftaran',
+                  hintText: 'Cari nama atau no. pendaftaran',
                   onChanged: (_) => setState(() {}),
                   onClear: () => setState(() {}),
                 ),
@@ -380,84 +380,92 @@ class _FilterDropdownButton<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<T>(
-      initialValue: selectedValue,
-      onSelected: onSelected,
-      offset: const Offset(0, 44),
-      color: AppColors.surface,
-      elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        side: const BorderSide(color: AppColors.divider, width: 1),
-      ),
-      itemBuilder: (context) => items.map((item) {
-        final isSelected = item == selectedValue;
-        return PopupMenuItem<T>(
-          value: item,
-          height: 40,
-          padding: EdgeInsets.zero,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return PopupMenuButton<T>(
+          initialValue: selectedValue,
+          onSelected: onSelected,
+          offset: const Offset(0, 44),
+          color: AppColors.surface,
+          elevation: 4,
+          constraints: BoxConstraints(
+            minWidth: constraints.maxWidth,
+            maxWidth: constraints.maxWidth,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+            side: const BorderSide(color: AppColors.divider, width: 1),
+          ),
+          itemBuilder: (context) => items.map((item) {
+            final isSelected = item == selectedValue;
+            return PopupMenuItem<T>(
+              value: item,
+              height: 40,
+              padding: EdgeInsets.zero,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.space12,
+                  vertical: AppSpacing.space8,
+                ),
+                color: isSelected ? AppColors.activeNav : Colors.transparent,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        itemLabel(item),
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: isSelected
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                    if (isSelected)
+                      const Icon(
+                        Icons.check_rounded,
+                        size: 16,
+                        color: AppColors.primary,
+                      ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
           child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.space12,
-              vertical: AppSpacing.space8,
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space12),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
+              border: Border.all(color: AppColors.divider, width: 1.2),
             ),
-            color: isSelected ? AppColors.activeNav : Colors.transparent,
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Expanded(
+                const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
+                const SizedBox(width: 4),
+                Flexible(
                   child: Text(
-                    itemLabel(item),
+                    label,
                     style: AppTextStyles.bodySmall.copyWith(
                       color: AppColors.textPrimary,
-                      fontWeight: isSelected
-                          ? FontWeight.w600
-                          : FontWeight.w400,
+                      fontWeight: FontWeight.w500,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                if (isSelected)
-                  const Icon(
-                    Icons.check_rounded,
-                    size: 16,
-                    color: AppColors.primary,
-                  ),
               ],
             ),
           ),
         );
-      }).toList(),
-      child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
-          border: Border.all(color: AppColors.divider, width: 1.2),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.keyboard_arrow_down_rounded,
-              size: 18,
-              color: AppColors.textSecondary,
-            ),
-            const SizedBox(width: 4),
-            Flexible(
-              child: Text(
-                label,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w500,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-      ),
+      },
     );
   }
 }

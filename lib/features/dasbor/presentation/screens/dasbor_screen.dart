@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../pendaftaran/presentation/screens/pendaftaran_screen.dart';
 import 'dasbor_keuangan_screen.dart';
 import 'dasbor_silau_screen.dart';
 
@@ -10,7 +11,9 @@ class DasborScreen extends StatelessWidget {
     this.namaPetugas = 'Budi Santoso',
     this.subjudulPetugas,
     this.isKeuangan = true,
+    this.items = PendaftaranScreen.defaultItems,
     this.onOpenDaftar,
+    this.onNavigateToPendaftaran,
     this.onOpenFastVerify,
     this.showBackButton = false,
   });
@@ -18,7 +21,9 @@ class DasborScreen extends StatelessWidget {
   final String namaPetugas;
   final String? subjudulPetugas;
   final bool isKeuangan;
+  final List<PendaftaranItem> items;
   final VoidCallback? onOpenDaftar;
+  final ValueChanged<PendaftaranStatusFilter>? onNavigateToPendaftaran;
   final VoidCallback? onOpenFastVerify;
   final bool showBackButton;
 
@@ -28,7 +33,11 @@ class DasborScreen extends StatelessWidget {
       return DasborKeuanganScreen(
         namaPetugas: namaPetugas,
         subjudulPetugas: subjudulPetugas ?? 'Admin Keuangan',
-        onOpenDaftar: onOpenDaftar,
+        onOpenDaftar:
+            onOpenDaftar ??
+            (onNavigateToPendaftaran != null
+                ? () => onNavigateToPendaftaran!(PendaftaranStatusFilter.semua)
+                : null),
         onOpenFastVerify: onOpenFastVerify,
         showBackButton: showBackButton,
       );
@@ -37,7 +46,10 @@ class DasborScreen extends StatelessWidget {
     return DasborSilauScreen(
       namaPetugas: namaPetugas,
       subjudulPetugas: subjudulPetugas ?? 'Admin SILAU',
-      onOpenDaftar: onOpenDaftar,
+      items: items,
+      onNavigateToPendaftaran:
+          onNavigateToPendaftaran ??
+          (onOpenDaftar != null ? (_) => onOpenDaftar!() : null),
       onOpenFastVerify: onOpenFastVerify,
       showBackButton: showBackButton,
     );

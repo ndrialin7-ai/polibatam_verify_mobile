@@ -7,7 +7,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/pv_app_bar.dart';
 import '../../../../core/widgets/pv_card.dart';
 
-/// Item data notifikasi verifikator.
+/// Model data notifikasi verifikator.
 class NotifikasiItem {
   const NotifikasiItem({
     required this.title,
@@ -35,8 +35,8 @@ class NotifikasiScreen extends StatelessWidget {
 
   static const List<NotifikasiItem> defaultItems = [
     NotifikasiItem(
-      title: 'Revisi masuk: Dewi Anggraini mengunggah ulang KTP',
-      subtitle: 'Rekayasa Multimedia · 10 menit lalu',
+      title: 'Revisi masuk: Gita Permata mengunggah ulang KTP',
+      subtitle: 'Akuntansi · 10 menit lalu',
     ),
     NotifikasiItem(
       title: '12 pendaftar baru menunggu verifikasi',

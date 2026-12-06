@@ -6,6 +6,7 @@ import '../../../../core/widgets/pv_app_bar.dart';
 import '../../../../core/widgets/pv_toast.dart';
 import '../../../fast_verify_berkas/fast_verify_berkas.dart';
 import '../../../notifikasi/presentation/screens/notifikasi_screen.dart';
+import '../../../pendaftaran/presentation/screens/pendaftaran_screen.dart';
 import '../widgets/aktivitas_pendaftaran_list.dart';
 import '../widgets/antrean_alert_banner.dart';
 import '../widgets/dasbor_header_card.dart';
@@ -19,14 +20,16 @@ class DasborSilauScreen extends StatelessWidget {
     super.key,
     this.namaPetugas = 'Rina Lestari',
     this.subjudulPetugas = 'Admin SILAU',
-    this.onOpenDaftar,
+    this.items = PendaftaranScreen.defaultItems,
+    this.onNavigateToPendaftaran,
     this.onOpenFastVerify,
     this.showBackButton = false,
   });
 
   final String namaPetugas;
   final String subjudulPetugas;
-  final VoidCallback? onOpenDaftar;
+  final List<PendaftaranItem> items;
+  final ValueChanged<PendaftaranStatusFilter>? onNavigateToPendaftaran;
   final VoidCallback? onOpenFastVerify;
   final bool showBackButton;
 
@@ -46,12 +49,27 @@ class DasborSilauScreen extends StatelessWidget {
     );
   }
 
-  void _openDaftar() {
-    onOpenDaftar?.call();
+  void _openPendaftaran(
+    BuildContext context,
+    PendaftaranStatusFilter status, {
+    String? fallbackToast,
+  }) {
+    if (onNavigateToPendaftaran != null) {
+      onNavigateToPendaftaran!(status);
+      return;
+    }
+    if (fallbackToast != null) {
+      PvToast.show(context, fallbackToast, type: PvToastType.info);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final totalPendaftar = items.totalPendaftar;
+    final menungguVerifikasi = items.totalDiajukanBaru;
+    final revisiMasuk = items.totalRevisiMasuk;
+    final daftarTunggu = items.totalDaftarTunggu;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PvAppBar(
@@ -99,31 +117,40 @@ class DasborSilauScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.space12),
               AntreanAlertBanner(
-                title: '24 pendaftar menunggu verifikasi',
+                title: '$menungguVerifikasi pendaftar menunggu verifikasi',
                 message: 'Ketuk untuk membuka daftar \u203a',
-                onTap: _openDaftar,
+                onTap: () => _openPendaftaran(
+                  context,
+                  PendaftaranStatusFilter.diajukanBaru,
+                ),
               ),
               const SizedBox(height: AppSpacing.space16),
               Row(
                 children: [
                   Expanded(
                     child: StatCard(
-                      value: '128',
+                      value: '$totalPendaftar',
                       label: 'Total Pendaftar',
                       icon: Icons.description_outlined,
-                      onTap: _openDaftar,
+                      onTap: () => _openPendaftaran(
+                        context,
+                        PendaftaranStatusFilter.semua,
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.space12),
                   Expanded(
                     child: StatCard(
-                      value: '24',
+                      value: '$menungguVerifikasi',
                       label: 'Menunggu Verifikasi',
                       icon: Icons.schedule_rounded,
                       iconColor: AppColors.primary,
                       highlighted: true,
                       actionLabel: 'Buka \u203a',
-                      onTap: _openDaftar,
+                      onTap: () => _openPendaftaran(
+                        context,
+                        PendaftaranStatusFilter.diajukanBaru,
+                      ),
                     ),
                   ),
                 ],
@@ -133,31 +160,31 @@ class DasborSilauScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: StatCard(
-                      value: '6',
+                      value: '$revisiMasuk',
                       label: 'Revisi masuk',
                       icon: Icons.check_rounded,
                       iconColor: AppColors.success,
-                      onTap: onOpenDaftar ??
-                          () => PvToast.show(
-                                context,
-                                '6 berkas revisi masuk siap diperiksa',
-                                type: PvToastType.info,
-                              ),
+                      onTap: () => _openPendaftaran(
+                        context,
+                        PendaftaranStatusFilter.revisiMasuk,
+                        fallbackToast:
+                            '$revisiMasuk berkas revisi masuk siap diperiksa',
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.space12),
                   Expanded(
                     child: StatCard(
-                      value: '9',
+                      value: '$daftarTunggu',
                       label: 'Daftar Tunggu',
                       icon: Icons.close_rounded,
                       iconColor: AppColors.danger,
-                      onTap: onOpenDaftar ??
-                          () => PvToast.show(
-                                context,
-                                '9 pendaftar berada di Daftar Tunggu',
-                                type: PvToastType.info,
-                              ),
+                      onTap: () => _openPendaftaran(
+                        context,
+                        PendaftaranStatusFilter.daftarTunggu,
+                        fallbackToast:
+                            '$daftarTunggu pendaftar berada di Daftar Tunggu',
+                      ),
                     ),
                   ),
                 ],

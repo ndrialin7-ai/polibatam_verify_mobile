@@ -1,3 +1,4 @@
+// HM-04 / Dashboard Aktivitas
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -25,8 +26,8 @@ class AktivitasPendaftaranList extends StatelessWidget {
 
   static const List<AktivitasPendaftaranItem> defaultItems = [
     AktivitasPendaftaranItem(
-      judul: 'Bella Safitri mengirim pendaftaran',
-      subjudul: 'Rekayasa Multimedia \u00b7 10 menit lalu',
+      judul: 'Gita Permata mengirim revisi berkas',
+      subjudul: 'Akuntansi \u00b7 10 menit lalu',
     ),
     AktivitasPendaftaranItem(
       judul: 'Berkas Andi Pratama Valid (3/3 dokumen)',
@@ -37,7 +38,7 @@ class AktivitasPendaftaranList extends StatelessWidget {
       subjudul: 'Rekayasa Perangkat Lunak \u00b7 kemarin',
     ),
     AktivitasPendaftaranItem(
-      judul: 'Fajar Nugroho masuk Daftar Tunggu',
+      judul: 'Eko Saputra masuk Daftar Tunggu',
       subjudul: 'Administrasi Bisnis \u00b7 kemarin',
     ),
   ];
