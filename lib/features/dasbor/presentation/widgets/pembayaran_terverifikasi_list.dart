@@ -26,11 +26,11 @@ class PembayaranTerverifikasiList extends StatelessWidget {
   static const List<PembayaranTerverifikasiItem> defaultItems = [
     PembayaranTerverifikasiItem(
       judul: 'Andi Pratama \u00b7 Biaya formulir \u00b7 Rp 350.284',
-      subjudul: 'Rekayasa Perangkat Lunak \u00b7 18 Nov 09:15',
+      subjudul: 'Rekayasa Perangkat Lunak \u00b7 19 Nov 09:15',
     ),
     PembayaranTerverifikasiItem(
       judul: 'Chandra Wijaya \u00b7 Biaya formulir \u00b7 Rp 350.117',
-      subjudul: 'Akuntansi \u00b7 18 Nov 10:20',
+      subjudul: 'Akuntansi \u00b7 18 Nov 16:20',
     ),
     PembayaranTerverifikasiItem(
       judul: 'Gita Ramadhani \u00b7 Semester 2 \u00b7 Rp 1.500.000',

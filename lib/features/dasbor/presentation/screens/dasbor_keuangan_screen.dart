@@ -14,7 +14,7 @@ import '../widgets/pembayaran_terverifikasi_list.dart';
 import '../widgets/stat_card.dart';
 
 /// D2 · Halaman Dashboard Admin Keuangan.
-class DasborKeuanganScreen extends StatelessWidget {
+class DasborKeuanganScreen extends StatefulWidget {
   const DasborKeuanganScreen({
     super.key,
     this.namaPetugas = 'Budi Santoso',
@@ -30,15 +30,24 @@ class DasborKeuanganScreen extends StatelessWidget {
   final VoidCallback? onOpenFastVerify;
   final bool showBackButton;
 
-  void _openNotifikasi(BuildContext context) {
+  @override
+  State<DasborKeuanganScreen> createState() => _DasborKeuanganScreenState();
+}
+
+class _DasborKeuanganScreenState extends State<DasborKeuanganScreen> {
+  String _selectedPeriode = FilterLaporanChips.periodeOptions.first;
+  String _selectedJenis = FilterLaporanChips.jenisOptions.first;
+  String _selectedPeminatan = FilterLaporanChips.peminatanOptions.first;
+
+  void _openNotifikasi() {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const NotifikasiScreen()),
     );
   }
 
-  void _openFastVerify(BuildContext context) {
-    if (onOpenFastVerify != null) {
-      onOpenFastVerify!();
+  void _openFastVerify() {
+    if (widget.onOpenFastVerify != null) {
+      widget.onOpenFastVerify!();
       return;
     }
     Navigator.of(context).push(
@@ -47,8 +56,11 @@ class DasborKeuanganScreen extends StatelessWidget {
   }
 
   void _openDaftar() {
-    onOpenDaftar?.call();
+    widget.onOpenDaftar?.call();
   }
+
+  void _toastFilter(String label, String value) =>
+      PvToast.show(context, '$label: $value diterapkan', type: PvToastType.info);
 
   @override
   Widget build(BuildContext context) {
@@ -56,11 +68,11 @@ class DasborKeuanganScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       appBar: PvAppBar(
         title: 'Dashboard',
-        showBackButton: showBackButton,
+        showBackButton: widget.showBackButton,
         actions: [
           IconButton(
             tooltip: 'Notifikasi',
-            onPressed: () => _openNotifikasi(context),
+            onPressed: _openNotifikasi,
             icon: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -94,8 +106,8 @@ class DasborKeuanganScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               DasborHeaderCard(
-                nama: namaPetugas,
-                subtitle: subjudulPetugas,
+                nama: widget.namaPetugas,
+                subtitle: widget.subjudulPetugas,
               ),
               const SizedBox(height: AppSpacing.space12),
               AntreanAlertBanner(
@@ -105,24 +117,21 @@ class DasborKeuanganScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.space16),
               FilterLaporanChips(
-                selectedPeriode: FilterLaporanChips.periodeOptions.first,
-                selectedSemester: FilterLaporanChips.semesterOptions.first,
-                selectedProgram: FilterLaporanChips.programOptions.first,
-                onPeriodeChanged: (v) => PvToast.show(
-                  context,
-                  'Periode: $v diterapkan',
-                  type: PvToastType.info,
-                ),
-                onSemesterChanged: (v) => PvToast.show(
-                  context,
-                  'Semester: $v diterapkan',
-                  type: PvToastType.info,
-                ),
-                onProgramChanged: (v) => PvToast.show(
-                  context,
-                  'Program: $v diterapkan',
-                  type: PvToastType.info,
-                ),
+                selectedPeriode: _selectedPeriode,
+                selectedJenis: _selectedJenis,
+                selectedPeminatan: _selectedPeminatan,
+                onPeriodeChanged: (v) {
+                  setState(() => _selectedPeriode = v);
+                  _toastFilter('Periode', v);
+                },
+                onJenisChanged: (v) {
+                  setState(() => _selectedJenis = v);
+                  _toastFilter('Jenis tagihan', v);
+                },
+                onPeminatanChanged: (v) {
+                  setState(() => _selectedPeminatan = v);
+                  _toastFilter('Peminatan', v);
+                },
               ),
               const SizedBox(height: AppSpacing.space16),
               Row(
@@ -179,7 +188,7 @@ class DasborKeuanganScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.space16),
-              FastVerifyButton(onPressed: () => _openFastVerify(context)),
+              FastVerifyButton(onPressed: _openFastVerify),
               const SizedBox(height: AppSpacing.space16),
               const PembayaranTerverifikasiList(),
             ],

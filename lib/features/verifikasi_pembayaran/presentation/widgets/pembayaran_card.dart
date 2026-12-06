@@ -32,7 +32,7 @@ class PembayaranCard extends StatelessWidget {
 
     return PvListItem(
       title: tagihan.nama,
-      subtitle: '$jenisLabel \u00b7 ${tagihan.nominalFormatted}',
+      subtitle: '$jenisLabel \u00b7 ${tagihan.nominalDaftarLabel}',
       badge: PvBadge(
         label: badgeLabel,
         variant: badgeVariant,

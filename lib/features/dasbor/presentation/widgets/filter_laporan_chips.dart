@@ -5,16 +5,16 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/pv_badge.dart';
 
-/// D2 · Baris chip filter laporan Dashboard (periode, semester, program).
+/// D2 · Baris chip filter laporan Dashboard (periode, jenis tagihan, peminatan).
 class FilterLaporanChips extends StatelessWidget {
   const FilterLaporanChips({
     super.key,
     required this.selectedPeriode,
-    required this.selectedSemester,
-    required this.selectedProgram,
+    required this.selectedJenis,
+    required this.selectedPeminatan,
     required this.onPeriodeChanged,
-    required this.onSemesterChanged,
-    required this.onProgramChanged,
+    required this.onJenisChanged,
+    required this.onPeminatanChanged,
   });
 
   static const List<String> periodeOptions = [
@@ -23,26 +23,28 @@ class FilterLaporanChips extends StatelessWidget {
     '7 hari terakhir',
   ];
 
-  static const List<String> semesterOptions = [
-    'Semua semester',
+  static const List<String> jenisOptions = [
+    'Semua jenis tagihan',
     'Biaya formulir',
     'Semester 1',
     'Semester 2',
   ];
 
-  static const List<String> programOptions = [
-    'Semua program',
+  static const List<String> peminatanOptions = [
+    'Semua peminatan',
     'Rekayasa Perangkat Lunak',
     'Rekayasa Multimedia',
     'Akuntansi',
+    'Administrasi Bisnis',
+    'Teknik Mesin',
   ];
 
   final String selectedPeriode;
-  final String selectedSemester;
-  final String selectedProgram;
+  final String selectedJenis;
+  final String selectedPeminatan;
   final ValueChanged<String> onPeriodeChanged;
-  final ValueChanged<String> onSemesterChanged;
-  final ValueChanged<String> onProgramChanged;
+  final ValueChanged<String> onJenisChanged;
+  final ValueChanged<String> onPeminatanChanged;
 
   Future<void> _showPicker(
     BuildContext context, {
@@ -110,25 +112,25 @@ class FilterLaporanChips extends StatelessWidget {
               ),
             ),
             PvFilterChip(
-              label: selectedSemester,
-              selected: selectedSemester != semesterOptions.first,
+              label: selectedJenis,
+              selected: selectedJenis != jenisOptions.first,
               onTap: () => _showPicker(
                 context,
-                title: 'Pilih Semester',
-                options: semesterOptions,
-                currentValue: selectedSemester,
-                onSelected: onSemesterChanged,
+                title: 'Pilih Jenis Tagihan',
+                options: jenisOptions,
+                currentValue: selectedJenis,
+                onSelected: onJenisChanged,
               ),
             ),
             PvFilterChip(
-              label: selectedProgram,
-              selected: selectedProgram != programOptions.first,
+              label: selectedPeminatan,
+              selected: selectedPeminatan != peminatanOptions.first,
               onTap: () => _showPicker(
                 context,
-                title: 'Pilih Program',
-                options: programOptions,
-                currentValue: selectedProgram,
-                onSelected: onProgramChanged,
+                title: 'Pilih Peminatan',
+                options: peminatanOptions,
+                currentValue: selectedPeminatan,
+                onSelected: onPeminatanChanged,
               ),
             ),
           ],
