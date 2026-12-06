@@ -16,9 +16,9 @@ abstract final class FastVerifyDummyData {
       status: StatusDokumen.belum,
     ),
     DokumenPendaftar(
-      kode: 'SKHU',
-      judulHeader: 'SKHU / DAFTAR NILAI',
-      labelRingkas: 'SKHU',
+      kode: 'Transkrip',
+      judulHeader: 'TRANSKRIP NILAI',
+      labelRingkas: 'Transkrip Nilai',
       status: StatusDokumen.belum,
     ),
   ];

@@ -73,7 +73,7 @@ class _Petugas {
     final keuangan = email.startsWith('budi') || email.contains('keuangan');
     return keuangan
         ? _Petugas(nama: 'Budi Santoso', email: email, peran: 'Admin Keuangan')
-        : _Petugas(nama: 'Rina Lestari', email: email, peran: 'Admin Berkas');
+        : _Petugas(nama: 'Rina Lestari', email: email, peran: 'Admin SILAU');
   }
 }
 

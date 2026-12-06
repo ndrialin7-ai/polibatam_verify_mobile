@@ -174,7 +174,7 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
         _pendaftar.copyWith(
           statusBerkas: StatusBerkas.perluRevisi,
           statusKuota: StatusKuota.belumDitempatkan,
-          kuotaLabel: 'Belum ditempatkan',
+          kuotaLabel: 'Masuk',
           riwayatWaktu: 'Rina Lestari \u00b7 18 Nov 2026 10:42',
           riwayatDeskripsi: _buildTolakRiwayatDeskripsi(),
         ),

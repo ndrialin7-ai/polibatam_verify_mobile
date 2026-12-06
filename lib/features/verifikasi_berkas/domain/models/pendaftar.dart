@@ -16,7 +16,7 @@ enum StatusKuota {
   belumDitempatkan,
 }
 
-/// Status validasi tiap dokumen (KTP, Ijazah, SKHU).
+/// Status validasi tiap dokumen (KTP, Ijazah, Transkrip).
 enum StatusDokumen {
   belum('Belum'),
   valid('Valid'),
@@ -145,7 +145,7 @@ class Pendaftar {
     asalSekolah: 'SMKN 1 Batam',
     statusBerkas: StatusBerkas.diajukan,
     statusKuota: StatusKuota.tersedia,
-    kuotaLabel: 'Sisa 12',
+    kuotaLabel: 'Masuk',
     dokumen: [
       DokumenPendaftar(
         kode: 'KTP',
@@ -160,9 +160,9 @@ class Pendaftar {
         status: StatusDokumen.valid,
       ),
       DokumenPendaftar(
-        kode: 'SKHU',
-        judulHeader: 'SKHU / DAFTAR NILAI',
-        labelRingkas: 'SKHU',
+        kode: 'Transkrip',
+        judulHeader: 'TRANSKRIP NILAI',
+        labelRingkas: 'Transkrip Nilai',
         status: StatusDokumen.belum,
       ),
     ],
@@ -195,9 +195,9 @@ class Pendaftar {
         status: StatusDokumen.valid,
       ),
       DokumenPendaftar(
-        kode: 'SKHU',
-        judulHeader: 'SKHU / DAFTAR NILAI',
-        labelRingkas: 'SKHU / Daftar Nilai',
+        kode: 'Transkrip',
+        judulHeader: 'TRANSKRIP NILAI',
+        labelRingkas: 'Transkrip Nilai',
         status: StatusDokumen.valid,
       ),
     ],
@@ -231,15 +231,15 @@ class Pendaftar {
         status: StatusDokumen.belum,
       ),
       DokumenPendaftar(
-        kode: 'SKHU',
-        judulHeader: 'SKHU / DAFTAR NILAI',
-        labelRingkas: 'SKHU / Daftar Nilai',
+        kode: 'Transkrip',
+        judulHeader: 'TRANSKRIP NILAI',
+        labelRingkas: 'Transkrip Nilai',
         status: StatusDokumen.belum,
       ),
     ],
   );
 
-  /// Dummy T3 · Siap Konfirmasi Tolak (KTP Ditolak, Ijazah Valid, SKHU Valid).
+  /// Dummy T3 · Siap Konfirmasi Tolak (KTP Ditolak, Ijazah Valid, Transkrip Valid).
   static const Pendaftar dummyT3 = Pendaftar(
     nama: 'Andi Pratama',
     noPendaftaran: 'PV-2026-000101',
@@ -249,7 +249,7 @@ class Pendaftar {
     asalSekolah: 'SMKN 1 Batam',
     statusBerkas: StatusBerkas.diajukan,
     statusKuota: StatusKuota.tersedia,
-    kuotaLabel: 'Sisa 12',
+    kuotaLabel: 'Masuk',
     dokumen: [
       DokumenPendaftar(
         kode: 'KTP',
@@ -265,9 +265,9 @@ class Pendaftar {
         status: StatusDokumen.valid,
       ),
       DokumenPendaftar(
-        kode: 'SKHU',
-        judulHeader: 'SKHU / DAFTAR NILAI',
-        labelRingkas: 'SKHU',
+        kode: 'Transkrip',
+        judulHeader: 'TRANSKRIP NILAI',
+        labelRingkas: 'Transkrip Nilai',
         status: StatusDokumen.valid,
       ),
     ],
@@ -283,7 +283,7 @@ class Pendaftar {
     asalSekolah: 'SMKN 1 Batam',
     statusBerkas: StatusBerkas.perluRevisi,
     statusKuota: StatusKuota.belumDitempatkan,
-    kuotaLabel: 'Belum ditempatkan',
+    kuotaLabel: 'Masuk',
     riwayatWaktu: 'Rina Lestari · 18 Nov 2026 10:42',
     riwayatDeskripsi:
         'Berkas Perlu Revisi · KTP ditolak: Scan buram / tidak terbaca',
@@ -302,9 +302,9 @@ class Pendaftar {
         status: StatusDokumen.valid,
       ),
       DokumenPendaftar(
-        kode: 'SKHU',
-        judulHeader: 'SKHU / DAFTAR NILAI',
-        labelRingkas: 'SKHU',
+        kode: 'Transkrip',
+        judulHeader: 'TRANSKRIP NILAI',
+        labelRingkas: 'Transkrip Nilai',
         status: StatusDokumen.valid,
       ),
     ],

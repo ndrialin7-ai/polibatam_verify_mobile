@@ -35,12 +35,14 @@ class ProfilMenuTile extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.space8),
-          const Icon(
-            Icons.chevron_right_rounded,
-            size: 18,
-            color: AppColors.textSecondary,
-          ),
+          if (onTap != null) ...[
+            const SizedBox(width: AppSpacing.space8),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 18,
+              color: AppColors.textSecondary,
+            ),
+          ],
         ],
       ),
     );

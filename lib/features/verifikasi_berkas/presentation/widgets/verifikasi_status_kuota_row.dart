@@ -30,6 +30,10 @@ class VerifikasiStatusKuotaRow extends StatelessWidget {
       StatusKuota.daftarTunggu => PvBadgeVariant.neutral,
     };
 
+    final kuotaLabel = pendaftar.statusKuota == StatusKuota.daftarTunggu
+        ? 'Daftar Tunggu'
+        : 'Masuk';
+
     return Row(
       children: [
         Expanded(
@@ -59,7 +63,7 @@ class VerifikasiStatusKuotaRow extends StatelessWidget {
                 const Text('Kuota peminatan', style: AppTextStyles.caption),
                 const SizedBox(height: AppSpacing.space8),
                 PvBadge(
-                  label: pendaftar.kuotaLabel,
+                  label: kuotaLabel,
                   variant: kuotaVariant,
                   compact: true,
                 ),

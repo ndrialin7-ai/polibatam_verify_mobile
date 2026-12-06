@@ -11,7 +11,7 @@ class ProfilAkunScreen extends StatelessWidget {
     super.key,
     this.nama = 'Rina Lestari',
     this.akun = 'rina.lestari',
-    this.peran = 'Admin Berkas',
+    this.peran = 'Admin SILAU',
     this.unit = 'Pusat Informasi',
     this.footerNote =
         'Data akun hanya dapat dilihat. Perubahan profil dikelola Super Admin; ubah kata sandi dilakukan melalui aplikasi web.',

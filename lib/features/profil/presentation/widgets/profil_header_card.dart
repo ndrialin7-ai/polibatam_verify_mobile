@@ -11,14 +11,17 @@ class ProfilHeaderCard extends StatelessWidget {
     super.key,
     required this.nama,
     required this.subteks,
+    this.onTap,
   });
 
   final String nama;
   final String subteks;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return PvCard(
+      onTap: onTap,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.space20,
         vertical: AppSpacing.space24,

@@ -49,7 +49,7 @@ class VerifikasiKonfirmasiDialog extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.space8),
             Text(
-              'Hasil: KTP, Ijazah, SKHU \u2014 $validCount/$total Valid \u2192 status berkas Valid. Keputusan dicatat pada riwayat.',
+              'Hasil: KTP, Ijazah, Transkrip \u2014 $validCount/$total Valid \u2192 status berkas Valid. Keputusan dicatat pada riwayat.',
               style: AppTextStyles.bodyMuted,
             ),
             const SizedBox(height: AppSpacing.space20),
