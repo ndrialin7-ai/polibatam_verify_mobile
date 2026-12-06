@@ -227,20 +227,22 @@ class _MainShellState extends State<_MainShell> {
                     _navigateToPendaftaran(PendaftaranStatusFilter.semua),
                 onNavigateToPendaftaran: _navigateToPendaftaran,
               ),
-              PendaftaranScreen(
-                key: ValueKey(_pendaftaranStatus),
-                items: pendaftarList,
-                initialStatus: _pendaftaranStatus,
-                showBottomNav: false,
-                onSelectItem: _openPendaftar,
-                onFastVerify: petugas.isKeuangan
-                    ? () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const KartuTagihanScreen(),
-                          ),
-                        )
-                    : null,
-              ),
+              petugas.isKeuangan
+                  ? AntreanPembayaranScreen(
+                      showBottomNav: false,
+                      onFastVerify: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const KartuTagihanScreen(),
+                        ),
+                      ),
+                    )
+                  : PendaftaranScreen(
+                      key: ValueKey(_pendaftaranStatus),
+                      items: pendaftarList,
+                      initialStatus: _pendaftaranStatus,
+                      showBottomNav: false,
+                      onSelectItem: _openPendaftar,
+                    ),
               ProfilScreen(
                 nama: petugas.nama,
                 subteks: '${petugas.peran} · ${petugas.email}',

@@ -34,83 +34,91 @@ class PembayaranFilterDropdown<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<T>(
-      initialValue: selectedValue,
-      onSelected: onSelected,
-      offset: const Offset(0, 44),
-      color: AppColors.surface,
-      elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-        side: const BorderSide(color: AppColors.divider, width: 1),
-      ),
-      itemBuilder: (context) => items.map((item) {
-        final isSelected = item == selectedValue;
-        return PopupMenuItem<T>(
-          value: item,
-          height: 40,
-          padding: EdgeInsets.zero,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return PopupMenuButton<T>(
+          initialValue: selectedValue,
+          onSelected: onSelected,
+          offset: const Offset(0, 44),
+          color: AppColors.surface,
+          elevation: 4,
+          constraints: BoxConstraints(
+            minWidth: constraints.maxWidth,
+            maxWidth: constraints.maxWidth,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+            side: const BorderSide(color: AppColors.divider, width: 1),
+          ),
+          itemBuilder: (context) => items.map((item) {
+            final isSelected = item == selectedValue;
+            return PopupMenuItem<T>(
+              value: item,
+              height: 40,
+              padding: EdgeInsets.zero,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.space12,
+                  vertical: AppSpacing.space8,
+                ),
+                color: isSelected ? AppColors.activeNav : Colors.transparent,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        itemLabel(item),
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight:
+                              isSelected ? FontWeight.w600 : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                    if (isSelected)
+                      const Icon(
+                        Icons.check_rounded,
+                        size: 16,
+                        color: AppColors.primary,
+                      ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
           child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.space12,
-              vertical: AppSpacing.space8,
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space12),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
+              border: Border.all(color: AppColors.divider, width: 1.2),
             ),
-            color: isSelected ? AppColors.activeNav : Colors.transparent,
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Expanded(
+                const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
+                const SizedBox(width: AppSpacing.space4),
+                Flexible(
                   child: Text(
-                    itemLabel(item),
+                    label,
                     style: AppTextStyles.bodySmall.copyWith(
                       color: AppColors.textPrimary,
-                      fontWeight:
-                          isSelected ? FontWeight.w600 : FontWeight.w400,
+                      fontWeight: FontWeight.w500,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                if (isSelected)
-                  const Icon(
-                    Icons.check_rounded,
-                    size: 16,
-                    color: AppColors.primary,
-                  ),
               ],
             ),
           ),
         );
-      }).toList(),
-      child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
-          border: Border.all(color: AppColors.divider, width: 1.2),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.keyboard_arrow_down_rounded,
-              size: 18,
-              color: AppColors.textSecondary,
-            ),
-            const SizedBox(width: AppSpacing.space4),
-            Flexible(
-              child: Text(
-                label,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w500,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-      ),
+      },
     );
   }
 }

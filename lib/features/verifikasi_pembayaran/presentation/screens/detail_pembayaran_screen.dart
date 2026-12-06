@@ -76,6 +76,10 @@ class _DetailPembayaranScreenState extends State<DetailPembayaranScreen> {
     if (tagihan.isSemester2) {
       return 'Semester 2 ${tagihan.nama} Lunas';
     }
+    if (tagihan.jenisTagihan == JenisTagihan.semester) {
+      final npd = tagihan.npd ?? tagihan.npdKandidat;
+      return 'Lunas \u00b7 NPD $npd terbit \u00b7 Semester 1 aktif';
+    }
     return 'Lunas \u00b7 NPD terbit \u00b7 tagihan Semester 1 terbit';
   }
 
@@ -106,11 +110,13 @@ class _DetailPembayaranScreenState extends State<DetailPembayaranScreen> {
 
     final npdTerbit = _tagihan.npd ?? _tagihan.npdKandidat;
     final banner = _tagihan.isSemester2
-        ? 'Status semester diperbarui \u00b7 Aktif Semester 2'
+        ? 'Status semester diperbarui \u00b7 Semester 2 aktif'
         : 'Lunas \u00b7 NPD $npdTerbit terbit';
     final deskripsiRiwayat = _tagihan.isSemester2
-        ? 'Pembayaran Semester 2 Lunas \u00b7 Aktif Semester 2'
-        : 'Tagihan formulir Lunas \u00b7 NPD $npdTerbit terbit';
+        ? 'Pembayaran Semester 2 diterima \u00b7 Semester 2 aktif'
+        : _tagihan.jenisTagihan == JenisTagihan.semester
+            ? 'Pembayaran Semester 1 diterima \u00b7 NPD terbit'
+            : 'Tagihan formulir Lunas \u00b7 NPD $npdTerbit terbit';
 
     final updatedTagihan = _tagihan.copyWith(
       statusPembayaran: StatusPembayaran.lunas,
@@ -121,7 +127,7 @@ class _DetailPembayaranScreenState extends State<DetailPembayaranScreen> {
       riwayat: [
         ..._tagihan.riwayat,
         RiwayatPembayaranEntry(
-          waktu: 'Yuliana Siregar \u00b7 19 Nov 2026 09:15 WIB',
+          waktu: 'Budi Santoso \u00b7 19 Nov 2026 09:15',
           deskripsi: deskripsiRiwayat,
         ),
       ],
@@ -216,17 +222,22 @@ class _DetailPembayaranScreenState extends State<DetailPembayaranScreen> {
             ),
           ],
           const SizedBox(height: AppSpacing.space16),
-          RiwayatKeputusanSection(entries: _tagihan.riwayat),
+          RiwayatKeputusanSection(
+            entries: _tagihan.riwayat,
+            emptyText: !_berkasSudahValid && isMenunggu
+                ? 'Tandai Lunas nonaktif \u2014 berkas belum Valid (gerbang ganda)'
+                : 'Belum ada keputusan pembayaran',
+          ),
           if (isMenunggu) ...[
             const SizedBox(height: AppSpacing.space16),
-            if (!_berkasSudahValid) ...[
+            if (!_berkasSudahValid && _tagihan.riwayat.isNotEmpty) ...[
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Padding(
                     padding: EdgeInsets.only(top: 2),
                     child: Icon(
-                      Icons.info_outline_rounded,
+                      Icons.schedule_rounded,
                       size: 16,
                       color: AppColors.textSecondary,
                     ),
@@ -234,7 +245,7 @@ class _DetailPembayaranScreenState extends State<DetailPembayaranScreen> {
                   const SizedBox(width: AppSpacing.space8),
                   Expanded(
                     child: Text(
-                      'Tandai Lunas nonaktif \u2014 berkas belum valid (gerbang ganda)',
+                      'Tandai Lunas nonaktif \u2014 berkas belum Valid (gerbang ganda)',
                       style: AppTextStyles.caption.copyWith(
                         color: AppColors.textSecondary,
                       ),

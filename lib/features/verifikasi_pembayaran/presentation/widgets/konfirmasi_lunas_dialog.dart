@@ -31,6 +31,9 @@ class KonfirmasiLunasDialog extends StatelessWidget {
     if (tagihan.isSemester2) {
       return 'Tandai Lunas tagihan Semester 2 ${tagihan.nama} (${tagihan.nominalFormatted})? Status semester diperbarui menjadi aktif.';
     }
+    if (tagihan.jenisTagihan == JenisTagihan.semester) {
+      return 'Tandai Lunas tagihan Semester 1 ${tagihan.nama} (${tagihan.nominalFormatted})? NPD ${tagihan.npdKandidat} akan terbit.';
+    }
     return 'Tandai Lunas tagihan formulir ${tagihan.nama} (${tagihan.nominalFormatted})? NPD ${tagihan.npdKandidat} terbit dan tagihan Semester 1 diterbitkan.';
   }
 

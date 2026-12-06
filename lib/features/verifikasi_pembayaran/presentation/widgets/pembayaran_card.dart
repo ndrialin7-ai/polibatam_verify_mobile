@@ -17,8 +17,8 @@ class PembayaranCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final jenisLabel = tagihan.isSemester2
-        ? 'Semester 2'
+    final jenisLabel = tagihan.jenisTagihan == JenisTagihan.semester
+        ? (tagihan.isSemester2 ? 'Semester 2' : 'Semester 1')
         : tagihan.jenisTagihan.ringkasLabel;
 
     return PvListItem(

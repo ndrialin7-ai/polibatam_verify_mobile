@@ -437,7 +437,7 @@ class PendaftaranScreen extends StatefulWidget {
       nama: 'Eko Saputra',
       noPendaftaran: 'PV-2026-000142',
       peminatan: 'Administrasi Bisnis',
-      peminatanDisplay: 'Adm. Bisnis',
+      peminatanDisplay: 'Administrasi Bisnis',
       status: PendaftaranStatusFilter.daftarTunggu,
     ),
     PendaftaranItem(
