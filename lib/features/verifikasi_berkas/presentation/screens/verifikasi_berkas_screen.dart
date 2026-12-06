@@ -25,10 +25,12 @@ class VerifikasiBerkasScreen extends StatefulWidget {
     super.key,
     required this.pendaftar,
     this.showSavedSnackbarOnOpen = false,
+    this.onPendaftarChanged,
   });
 
   final Pendaftar pendaftar;
   final bool showSavedSnackbarOnOpen;
+  final ValueChanged<Pendaftar>? onPendaftarChanged;
 
   @override
   State<VerifikasiBerkasScreen> createState() => _VerifikasiBerkasScreenState();
@@ -49,6 +51,13 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
   }
 
   void _showSavedSnackbar() => PvToast.show(context, 'Keputusan tersimpan');
+
+  void _updatePendaftar(Pendaftar updated) {
+    setState(() {
+      _pendaftar = updated;
+    });
+    widget.onPendaftarChanged?.call(updated);
+  }
 
   Future<void> _openZoomDokumen(int index) async {
     final result = await Navigator.of(context).push<ZoomDokumenResult>(
@@ -110,15 +119,13 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
   }
 
   void _markDokumenValid(int index) {
-    setState(() {
-      final updatedDocs = List<DokumenPendaftar>.from(_pendaftar.dokumen);
-      updatedDocs[index] = updatedDocs[index].copyWith(
-        status: StatusDokumen.valid,
-        alasanPenolakan: const [],
-        clearCatatanPenolakan: true,
-      );
-      _pendaftar = _pendaftar.copyWith(dokumen: updatedDocs);
-    });
+    final updatedDocs = List<DokumenPendaftar>.from(_pendaftar.dokumen);
+    updatedDocs[index] = updatedDocs[index].copyWith(
+      status: StatusDokumen.valid,
+      alasanPenolakan: const [],
+      clearCatatanPenolakan: true,
+    );
+    _updatePendaftar(_pendaftar.copyWith(dokumen: updatedDocs));
     PvToast.show(context, '${_pendaftar.dokumen[index].kode} ditandai Valid');
   }
 
@@ -132,15 +139,13 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
     );
     if (!mounted || result == null) return;
 
-    setState(() {
-      final updatedDocs = List<DokumenPendaftar>.from(_pendaftar.dokumen);
-      updatedDocs[index] = doc.copyWith(
-        status: StatusDokumen.ditolak,
-        alasanPenolakan: result.alasan,
-        catatanPenolakan: result.catatan,
-      );
-      _pendaftar = _pendaftar.copyWith(dokumen: updatedDocs);
-    });
+    final updatedDocs = List<DokumenPendaftar>.from(_pendaftar.dokumen);
+    updatedDocs[index] = doc.copyWith(
+      status: StatusDokumen.ditolak,
+      alasanPenolakan: result.alasan,
+      catatanPenolakan: result.catatan,
+    );
+    _updatePendaftar(_pendaftar.copyWith(dokumen: updatedDocs));
     PvToast.show(context, '${doc.kode} ditolak', type: PvToastType.error);
   }
 
@@ -165,15 +170,15 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
       final confirmed = await KonfirmasiTolakDialog.show(context, _pendaftar);
       if (!confirmed || !mounted) return;
 
-      setState(() {
-        _pendaftar = _pendaftar.copyWith(
+      _updatePendaftar(
+        _pendaftar.copyWith(
           statusBerkas: StatusBerkas.perluRevisi,
           statusKuota: StatusKuota.belumDitempatkan,
           kuotaLabel: 'Belum ditempatkan',
           riwayatWaktu: 'Rina Lestari \u00b7 18 Nov 2026 10:42',
           riwayatDeskripsi: _buildTolakRiwayatDeskripsi(),
-        );
-      });
+        ),
+      );
 
       _showSavedSnackbar();
       return;
@@ -187,9 +192,9 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
         .map((doc) => doc.copyWith(status: StatusDokumen.valid))
         .toList();
 
-    setState(() {
-      final isWaitingList = _pendaftar.statusKuota == StatusKuota.daftarTunggu;
-      _pendaftar = _pendaftar.copyWith(
+    final isWaitingList = _pendaftar.statusKuota == StatusKuota.daftarTunggu;
+    _updatePendaftar(
+      _pendaftar.copyWith(
         statusBerkas: StatusBerkas.valid,
         statusKuota: isWaitingList ? StatusKuota.daftarTunggu : StatusKuota.masuk,
         kuotaLabel: isWaitingList ? 'Daftar Tunggu' : 'Masuk',
@@ -198,8 +203,8 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
         riwayatDeskripsi: isWaitingList
             ? 'Berkas Valid (${updatedDocs.length}/${updatedDocs.length} dokumen) \u00b7 Daftar Tunggu'
             : 'Berkas Valid (${updatedDocs.length}/${updatedDocs.length} dokumen) \u00b7 Masuk Kuota',
-      );
-    });
+      ),
+    );
 
     _showSavedSnackbar();
   }

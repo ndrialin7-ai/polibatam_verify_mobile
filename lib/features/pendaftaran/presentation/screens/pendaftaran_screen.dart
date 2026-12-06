@@ -11,6 +11,7 @@ import '../../../../core/widgets/pv_list_item.dart';
 import '../../../../core/widgets/pv_search_field.dart';
 import '../../../../core/widgets/pv_toast.dart';
 import '../../../fast_verify_berkas/presentation/screens/fast_verify_screen.dart';
+import '../../../verifikasi_berkas/verifikasi_berkas.dart';
 
 enum PendaftaranStatusFilter {
   semua('Semua', 'Semua'),
@@ -44,6 +45,22 @@ class PendaftaranItem {
   final String peminatan;
   final String peminatanDisplay;
   final PendaftaranStatusFilter status;
+
+  PendaftaranItem copyWith({
+    String? nama,
+    String? noPendaftaran,
+    String? peminatan,
+    String? peminatanDisplay,
+    PendaftaranStatusFilter? status,
+  }) {
+    return PendaftaranItem(
+      nama: nama ?? this.nama,
+      noPendaftaran: noPendaftaran ?? this.noPendaftaran,
+      peminatan: peminatan ?? this.peminatan,
+      peminatanDisplay: peminatanDisplay ?? this.peminatanDisplay,
+      status: status ?? this.status,
+    );
+  }
 
   PvBadgeVariant get badgeVariant {
     switch (status) {
@@ -85,6 +102,272 @@ extension PendaftaranItemStats on List<PendaftaranItem> {
 
   int get totalDaftarTunggu =>
       countByStatus(PendaftaranStatusFilter.daftarTunggu);
+}
+
+/// Profil tambahan lokal per pendaftar (berdasarkan no. pendaftaran / nama)
+/// sebelum data lengkap tersedia dari API backend.
+class _ProfilPendaftarMeta {
+  const _ProfilPendaftarMeta({
+    required this.nik,
+    required this.tanggalLahir,
+    required this.asalSekolah,
+    required this.kuotaTersediaLabel,
+    this.dokumenDiajukan,
+    this.riwayatWaktu,
+    this.riwayatDeskripsi,
+    this.urutanTunggu,
+    this.kuotaTerisi,
+    this.kuotaMaksimal,
+  });
+
+  final String nik;
+  final String tanggalLahir;
+  final String asalSekolah;
+  final String kuotaTersediaLabel;
+  final List<DokumenPendaftar>? dokumenDiajukan;
+  final String? riwayatWaktu;
+  final String? riwayatDeskripsi;
+  final int? urutanTunggu;
+  final int? kuotaTerisi;
+  final int? kuotaMaksimal;
+}
+
+/// Helper untuk memetakan [PendaftaranItem] menjadi [Pendaftar] secara dinamis
+/// berdasarkan nomor pendaftaran, nama, dan statusnya.
+extension PendaftaranItemMapper on PendaftaranItem {
+  static List<DokumenPendaftar> _buildDokumen({
+    StatusDokumen ktp = StatusDokumen.belum,
+    StatusDokumen ijazah = StatusDokumen.belum,
+    StatusDokumen skhu = StatusDokumen.belum,
+    List<String> ktpAlasanPenolakan = const [],
+    String skhuLabelRingkas = 'SKHU',
+  }) {
+    return [
+      DokumenPendaftar(
+        kode: 'KTP',
+        judulHeader: 'KARTU TANDA PENDUDUK',
+        labelRingkas: 'KTP',
+        status: ktp,
+        alasanPenolakan: ktpAlasanPenolakan,
+      ),
+      DokumenPendaftar(
+        kode: 'Ijazah',
+        judulHeader: 'IJAZAH / SKL',
+        labelRingkas: 'Ijazah',
+        status: ijazah,
+      ),
+      DokumenPendaftar(
+        kode: 'SKHU',
+        judulHeader: 'SKHU / DAFTAR NILAI',
+        labelRingkas: skhuLabelRingkas,
+        status: skhu,
+      ),
+    ];
+  }
+
+  static final Map<String, _ProfilPendaftarMeta> _profilByNoPendaftaran = {
+    'PV-2026-000101': _ProfilPendaftarMeta(
+      nik: '2171\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u20220001',
+      tanggalLahir: '12 Mar 2006',
+      asalSekolah: 'SMKN 1 Batam',
+      kuotaTersediaLabel: 'Sisa 12',
+      dokumenDiajukan: _buildDokumen(
+        ktp: StatusDokumen.valid,
+        ijazah: StatusDokumen.valid,
+        skhu: StatusDokumen.belum,
+      ),
+    ),
+    'PV-2026-000114': _ProfilPendaftarMeta(
+      nik: '2171\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u20220014',
+      tanggalLahir: '21 Mei 2006',
+      asalSekolah: 'SMKN 2 Batam',
+      kuotaTersediaLabel: 'Sisa 12',
+      dokumenDiajukan: _buildDokumen(),
+    ),
+    'PV-2026-000123': const _ProfilPendaftarMeta(
+      nik: '2171\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u20220023',
+      tanggalLahir: '08 Agu 2005',
+      asalSekolah: 'SMAN 1 Batam',
+      kuotaTersediaLabel: 'Sisa 8',
+    ),
+    'PV-2026-000131': const _ProfilPendaftarMeta(
+      nik: '2171\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u20220031',
+      tanggalLahir: '15 Feb 2006',
+      asalSekolah: 'SMKN 3 Batam',
+      kuotaTersediaLabel: 'Sisa 12',
+      riwayatWaktu: 'Rina Lestari \u00b7 18 Nov 2026 10:42',
+      riwayatDeskripsi:
+          'Berkas Perlu Revisi \u00b7 KTP ditolak: Scan buram / tidak terbaca',
+    ),
+    'PV-2026-000142': const _ProfilPendaftarMeta(
+      nik: '2171\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u20220042',
+      tanggalLahir: '03 Jan 2006',
+      asalSekolah: 'SMKN 1 Batam',
+      kuotaTersediaLabel: 'Daftar Tunggu',
+      urutanTunggu: 3,
+      kuotaTerisi: 30,
+      kuotaMaksimal: 30,
+    ),
+    'PV-2026-000153': _ProfilPendaftarMeta(
+      nik: '2171\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u20220053',
+      tanggalLahir: '27 Jul 2006',
+      asalSekolah: 'SMKN 5 Batam',
+      kuotaTersediaLabel: 'Sisa 9',
+      dokumenDiajukan: _buildDokumen(
+        ktp: StatusDokumen.valid,
+        ijazah: StatusDokumen.belum,
+        skhu: StatusDokumen.belum,
+      ),
+    ),
+    'PV-2026-000164': const _ProfilPendaftarMeta(
+      nik: '2171\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u20220064',
+      tanggalLahir: '19 Okt 2006',
+      asalSekolah: 'SMAN 3 Batam',
+      kuotaTersediaLabel: 'Sisa 8',
+      riwayatWaktu: 'Revisi Masuk \u00b7 19 Nov 2026 08:30',
+      riwayatDeskripsi:
+          'Pendaftar mengunggah ulang dokumen KTP setelah revisi',
+    ),
+  };
+
+  static final Map<String, String> _noPendaftaranByNama = {
+    'andi pratama': 'PV-2026-000101',
+    'bella safitri': 'PV-2026-000114',
+    'chandra wijaya': 'PV-2026-000123',
+    'dewi anggraini': 'PV-2026-000131',
+    'eko saputra': 'PV-2026-000142',
+    'fadli nugraha': 'PV-2026-000153',
+    'gita permata': 'PV-2026-000164',
+  };
+
+  _ProfilPendaftarMeta? _resolveMeta() {
+    final normalizedNo = noPendaftaran.trim().toUpperCase();
+    final byNo = _profilByNoPendaftaran[normalizedNo];
+    if (byNo != null) return byNo;
+
+    final matchedNo = _noPendaftaranByNama[nama.trim().toLowerCase()];
+    if (matchedNo != null) {
+      return _profilByNoPendaftaran[matchedNo];
+    }
+    return null;
+  }
+
+  String _fallbackNik() {
+    final digits = noPendaftaran.replaceAll(RegExp(r'\D'), '');
+    final suffix = digits.length >= 4
+        ? digits.substring(digits.length - 4)
+        : digits.padLeft(4, '0');
+    return '2171\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022$suffix';
+  }
+
+  /// Mengonversi [PendaftaranItem] menjadi objek [Pendaftar] lengkap untuk
+  /// ditampilkan pada [VerifikasiBerkasScreen].
+  Pendaftar toPendaftar() {
+    final meta = _resolveMeta();
+    final nik = meta?.nik ?? _fallbackNik();
+    final tanggalLahir = meta?.tanggalLahir ?? '12 Mar 2006';
+    final asalSekolah = meta?.asalSekolah ?? 'SMKN 1 Batam';
+
+    switch (status) {
+      case PendaftaranStatusFilter.valid:
+        return Pendaftar(
+          nama: nama,
+          noPendaftaran: noPendaftaran,
+          peminatan: peminatan,
+          nik: nik,
+          tanggalLahir: tanggalLahir,
+          asalSekolah: asalSekolah,
+          statusBerkas: StatusBerkas.valid,
+          statusKuota: StatusKuota.masuk,
+          kuotaLabel: 'Masuk',
+          riwayatWaktu: meta?.riwayatWaktu ?? 'Disetujui \u00b7 19 Nov 2026 10:42',
+          riwayatDeskripsi:
+              meta?.riwayatDeskripsi ??
+              'Berkas Valid (3/3 dokumen) \u00b7 Masuk Kuota',
+          dokumen: _buildDokumen(
+            ktp: StatusDokumen.valid,
+            ijazah: StatusDokumen.valid,
+            skhu: StatusDokumen.valid,
+            skhuLabelRingkas: 'SKHU / Daftar Nilai',
+          ),
+        );
+      case PendaftaranStatusFilter.perluRevisi:
+        return Pendaftar(
+          nama: nama,
+          noPendaftaran: noPendaftaran,
+          peminatan: peminatan,
+          nik: nik,
+          tanggalLahir: tanggalLahir,
+          asalSekolah: asalSekolah,
+          statusBerkas: StatusBerkas.perluRevisi,
+          statusKuota: StatusKuota.belumDitempatkan,
+          kuotaLabel: 'Belum ditempatkan',
+          riwayatWaktu:
+              meta?.riwayatWaktu ?? 'Rina Lestari \u00b7 18 Nov 2026 10:42',
+          riwayatDeskripsi:
+              meta?.riwayatDeskripsi ??
+              'Berkas Perlu Revisi \u00b7 KTP ditolak: Scan buram / tidak terbaca',
+          dokumen: _buildDokumen(
+            ktp: StatusDokumen.ditolak,
+            ijazah: StatusDokumen.valid,
+            skhu: StatusDokumen.valid,
+            ktpAlasanPenolakan: const ['Scan buram / tidak terbaca'],
+          ),
+        );
+      case PendaftaranStatusFilter.daftarTunggu:
+        return Pendaftar(
+          nama: nama,
+          noPendaftaran: noPendaftaran,
+          peminatan: peminatan,
+          nik: nik,
+          tanggalLahir: tanggalLahir,
+          asalSekolah: asalSekolah,
+          statusBerkas: StatusBerkas.diajukan,
+          statusKuota: StatusKuota.daftarTunggu,
+          kuotaLabel: 'Daftar Tunggu',
+          urutanTunggu: meta?.urutanTunggu ?? 3,
+          kuotaTerisi: meta?.kuotaTerisi ?? 30,
+          kuotaMaksimal: meta?.kuotaMaksimal ?? 30,
+          dokumen: _buildDokumen(skhuLabelRingkas: 'SKHU / Daftar Nilai'),
+        );
+      case PendaftaranStatusFilter.revisiMasuk:
+        return Pendaftar(
+          nama: nama,
+          noPendaftaran: noPendaftaran,
+          peminatan: peminatan,
+          nik: nik,
+          tanggalLahir: tanggalLahir,
+          asalSekolah: asalSekolah,
+          statusBerkas: StatusBerkas.diajukan,
+          statusKuota: StatusKuota.tersedia,
+          kuotaLabel: meta?.kuotaTersediaLabel ?? 'Sisa 8',
+          riwayatWaktu:
+              meta?.riwayatWaktu ?? 'Revisi Masuk \u00b7 19 Nov 2026 08:30',
+          riwayatDeskripsi:
+              meta?.riwayatDeskripsi ??
+              'Pendaftar mengunggah ulang dokumen KTP setelah revisi',
+          dokumen: _buildDokumen(
+            ktp: StatusDokumen.belum,
+            ijazah: StatusDokumen.valid,
+            skhu: StatusDokumen.valid,
+          ),
+        );
+      case PendaftaranStatusFilter.diajukanBaru:
+      case PendaftaranStatusFilter.semua:
+        return Pendaftar(
+          nama: nama,
+          noPendaftaran: noPendaftaran,
+          peminatan: peminatan,
+          nik: nik,
+          tanggalLahir: tanggalLahir,
+          asalSekolah: asalSekolah,
+          statusBerkas: StatusBerkas.diajukan,
+          statusKuota: StatusKuota.tersedia,
+          kuotaLabel: meta?.kuotaTersediaLabel ?? 'Sisa 12',
+          dokumen: meta?.dokumenDiajukan ?? _buildDokumen(),
+        );
+    }
+  }
 }
 
 /// P1, P3–P5 · Halaman Daftar Pendaftaran dengan filter dan Empty State.
@@ -352,7 +635,19 @@ class _PendaftaranScreenState extends State<PendaftaranScreen> {
                           variant: item.badgeVariant,
                           compact: true,
                         ),
-                        onTap: () => widget.onSelectItem?.call(item),
+                        onTap: () {
+                          if (widget.onSelectItem != null) {
+                            widget.onSelectItem!(item);
+                            return;
+                          }
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => VerifikasiBerkasScreen(
+                                pendaftar: item.toPendaftar(),
+                              ),
+                            ),
+                          );
+                        },
                       );
                     },
                   ),

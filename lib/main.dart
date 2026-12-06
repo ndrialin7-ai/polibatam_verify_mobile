@@ -10,6 +10,7 @@ import 'features/auth/presentation/screens/two_factor_screen.dart';
 import 'features/dasbor/presentation/screens/dasbor_screen.dart';
 import 'features/fast_verify_pembayaran/presentation/screens/kartu_tagihan_screen.dart';
 import 'features/pendaftaran/presentation/screens/pendaftaran_screen.dart';
+import 'features/pendaftaran/state/pendaftaran_store.dart';
 import 'features/profil/presentation/screens/profil_screen.dart';
 import 'features/verifikasi_berkas/verifikasi_berkas.dart';
 import 'features/verifikasi_pembayaran/verifikasi_pembayaran.dart';
@@ -18,8 +19,21 @@ void main() {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  final PendaftaranStore _pendaftaranStore = PendaftaranStore();
+
+  @override
+  void dispose() {
+    _pendaftaranStore.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +44,9 @@ class MyApp extends StatelessWidget {
       home: Builder(
         builder: (context) => SplashScreen(
           onInitialized: () => Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (_) => const _LoginPage()),
+            MaterialPageRoute(
+              builder: (_) => _LoginPage(store: _pendaftaranStore),
+            ),
           ),
         ),
       ),
@@ -62,8 +78,12 @@ class _Petugas {
 }
 
 class _LoginPage extends StatefulWidget {
-  const _LoginPage({this.afterLogout = false});
+  const _LoginPage({
+    required this.store,
+    this.afterLogout = false,
+  });
 
+  final PendaftaranStore store;
   final bool afterLogout;
 
   @override
@@ -86,7 +106,10 @@ class _LoginPageState extends State<_LoginPage> {
         type: PvToastType.info);
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => _TwoFactorPage(petugas: _Petugas.fromEmail(email)),
+        builder: (_) => _TwoFactorPage(
+          petugas: _Petugas.fromEmail(email),
+          store: widget.store,
+        ),
       ),
     );
   }
@@ -100,9 +123,13 @@ class _LoginPageState extends State<_LoginPage> {
 }
 
 class _TwoFactorPage extends StatelessWidget {
-  const _TwoFactorPage({required this.petugas});
+  const _TwoFactorPage({
+    required this.petugas,
+    required this.store,
+  });
 
   final _Petugas petugas;
+  final PendaftaranStore store;
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +142,12 @@ class _TwoFactorPage extends StatelessWidget {
         }
         PvToast.show(context, 'Login berhasil · Selamat datang, ${petugas.nama}');
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => _MainShell(petugas: petugas)),
+          MaterialPageRoute(
+            builder: (_) => _MainShell(
+              petugas: petugas,
+              store: store,
+            ),
+          ),
           (_) => false,
         );
       },
@@ -124,9 +156,13 @@ class _TwoFactorPage extends StatelessWidget {
 }
 
 class _MainShell extends StatefulWidget {
-  const _MainShell({required this.petugas});
+  const _MainShell({
+    required this.petugas,
+    required this.store,
+  });
 
   final _Petugas petugas;
+  final PendaftaranStore store;
 
   @override
   State<_MainShell> createState() => _MainShellState();
@@ -135,7 +171,6 @@ class _MainShell extends StatefulWidget {
 class _MainShellState extends State<_MainShell> {
   int _index = 0;
   PendaftaranStatusFilter _pendaftaranStatus = PendaftaranStatusFilter.semua;
-  final List<PendaftaranItem> _pendaftarList = PendaftaranScreen.defaultItems;
 
   void _navigateToPendaftaran(PendaftaranStatusFilter status) {
     setState(() {
@@ -145,7 +180,6 @@ class _MainShellState extends State<_MainShell> {
   }
 
   void _openPendaftar(PendaftaranItem item) {
-    // shortcut: detail memakai data dummy per status sampai API pendaftar tersedia.
     final Widget page = widget.petugas.isKeuangan
         ? DetailPembayaranScreen(
             tagihan: item.status == PendaftaranStatusFilter.valid
@@ -153,12 +187,8 @@ class _MainShellState extends State<_MainShell> {
                 : TagihanPembayaran.dummyVk5,
           )
         : VerifikasiBerkasScreen(
-            pendaftar: switch (item.status) {
-              PendaftaranStatusFilter.valid => Pendaftar.dummyV4,
-              PendaftaranStatusFilter.perluRevisi => Pendaftar.dummyT4,
-              PendaftaranStatusFilter.daftarTunggu => Pendaftar.dummyV5,
-              _ => Pendaftar.dummyV1,
-            },
+            pendaftar: widget.store.getDetail(item),
+            onPendaftarChanged: widget.store.saveVerifikasi,
           );
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
   }
@@ -166,7 +196,12 @@ class _MainShellState extends State<_MainShell> {
   void _logout() {
     PvToast.show(context, 'Anda telah keluar', type: PvToastType.info);
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const _LoginPage(afterLogout: true)),
+      MaterialPageRoute(
+        builder: (_) => _LoginPage(
+          store: widget.store,
+          afterLogout: true,
+        ),
+      ),
       (_) => false,
     );
   }
@@ -174,51 +209,58 @@ class _MainShellState extends State<_MainShell> {
   @override
   Widget build(BuildContext context) {
     final petugas = widget.petugas;
-    return Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: [
-          DasborScreen(
-            namaPetugas: petugas.nama,
-            subjudulPetugas: petugas.isKeuangan ? petugas.peran : 'Admin SILAU',
-            isKeuangan: petugas.isKeuangan,
-            items: _pendaftarList,
-            onOpenDaftar: () =>
-                _navigateToPendaftaran(PendaftaranStatusFilter.semua),
-            onNavigateToPendaftaran: _navigateToPendaftaran,
+    return ListenableBuilder(
+      listenable: widget.store,
+      builder: (context, _) {
+        final pendaftarList = widget.store.items;
+        return Scaffold(
+          body: IndexedStack(
+            index: _index,
+            children: [
+              DasborScreen(
+                namaPetugas: petugas.nama,
+                subjudulPetugas:
+                    petugas.isKeuangan ? petugas.peran : 'Admin SILAU',
+                isKeuangan: petugas.isKeuangan,
+                items: pendaftarList,
+                onOpenDaftar: () =>
+                    _navigateToPendaftaran(PendaftaranStatusFilter.semua),
+                onNavigateToPendaftaran: _navigateToPendaftaran,
+              ),
+              PendaftaranScreen(
+                key: ValueKey(_pendaftaranStatus),
+                items: pendaftarList,
+                initialStatus: _pendaftaranStatus,
+                showBottomNav: false,
+                onSelectItem: _openPendaftar,
+                onFastVerify: petugas.isKeuangan
+                    ? () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const KartuTagihanScreen(),
+                          ),
+                        )
+                    : null,
+              ),
+              ProfilScreen(
+                nama: petugas.nama,
+                subteks: '${petugas.peran} · ${petugas.email}',
+                akun: petugas.email.split('@').first,
+                peran: petugas.peran,
+                onLoggedOut: _logout,
+              ),
+            ],
           ),
-          PendaftaranScreen(
-            key: ValueKey(_pendaftaranStatus),
-            items: _pendaftarList,
-            initialStatus: _pendaftaranStatus,
-            showBottomNav: false,
-            onSelectItem: _openPendaftar,
-            onFastVerify: petugas.isKeuangan
-                ? () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const KartuTagihanScreen(),
-                      ),
-                    )
-                : null,
+          bottomNavigationBar: AppBottomNav(
+            currentIndex: _index,
+            onTap: (i) => setState(() {
+              if (i == 1) {
+                _pendaftaranStatus = PendaftaranStatusFilter.semua;
+              }
+              _index = i;
+            }),
           ),
-          ProfilScreen(
-            nama: petugas.nama,
-            subteks: '${petugas.peran} · ${petugas.email}',
-            akun: petugas.email.split('@').first,
-            peran: petugas.peran,
-            onLoggedOut: _logout,
-          ),
-        ],
-      ),
-      bottomNavigationBar: AppBottomNav(
-        currentIndex: _index,
-        onTap: (i) => setState(() {
-          if (i == 1) {
-            _pendaftaranStatus = PendaftaranStatusFilter.semua;
-          }
-          _index = i;
-        }),
-      ),
+        );
+      },
     );
   }
 }
