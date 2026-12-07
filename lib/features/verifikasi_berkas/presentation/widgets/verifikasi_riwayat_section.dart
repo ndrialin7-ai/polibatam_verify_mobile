@@ -17,9 +17,7 @@ class VerifikasiRiwayatSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSelesai = pendaftar.statusBerkas != StatusBerkas.diajukan;
-    final defaultWaktu = pendaftar.statusBerkas == StatusBerkas.perluRevisi
-        ? 'Rina Lestari \u00b7 18 Nov 2026 10:42'
-        : 'Disetujui \u00b7 19 Nov 2026 10:42';
+    const defaultWaktu = 'Rina Lestari \u00b7 18 Nov 2026 10:42';
     final defaultDeskripsi = pendaftar.statusBerkas == StatusBerkas.perluRevisi
         ? 'Berkas Perlu Revisi'
         : 'Berkas Valid (${pendaftar.jumlahDokumenValid}/${pendaftar.dokumen.length} dokumen) \u00b7 Masuk Kuota';

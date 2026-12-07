@@ -5,7 +5,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/models/pendaftar.dart';
 
-/// Bagian thumbnail dokumen (KTP, Ijazah, Transkrip) yang dapat diketuk untuk zoom/verifikasi.
+/// Bagian thumbnail dokumen (KTP, Ijazah, SKHU) yang dapat diketuk untuk zoom/verifikasi.
 class VerifikasiDokumenSection extends StatelessWidget {
   const VerifikasiDokumenSection({
     super.key,

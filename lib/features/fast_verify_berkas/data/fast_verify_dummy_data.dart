@@ -11,14 +11,14 @@ abstract final class FastVerifyDummyData {
     ),
     DokumenPendaftar(
       kode: 'Ijazah',
-      judulHeader: 'IJAZAH / SKL',
+      judulHeader: 'IJAZAH / SKL / RAPOR',
       labelRingkas: 'Ijazah',
       status: StatusDokumen.belum,
     ),
     DokumenPendaftar(
-      kode: 'Transkrip',
-      judulHeader: 'TRANSKRIP NILAI',
-      labelRingkas: 'Transkrip Nilai',
+      kode: 'SKHU',
+      judulHeader: 'SKHU / DAFTAR NILAI',
+      labelRingkas: 'SKHU / Daftar Nilai',
       status: StatusDokumen.belum,
     ),
   ];

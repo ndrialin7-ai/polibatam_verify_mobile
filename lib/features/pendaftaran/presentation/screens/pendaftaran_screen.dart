@@ -138,9 +138,9 @@ extension PendaftaranItemMapper on PendaftaranItem {
   static List<DokumenPendaftar> _buildDokumen({
     StatusDokumen ktp = StatusDokumen.belum,
     StatusDokumen ijazah = StatusDokumen.belum,
-    StatusDokumen transkrip = StatusDokumen.belum,
+    StatusDokumen skhu = StatusDokumen.belum,
     List<String> ktpAlasanPenolakan = const [],
-    String transkripLabelRingkas = 'Transkrip Nilai',
+    String skhuLabelRingkas = 'SKHU / Daftar Nilai',
   }) {
     return [
       DokumenPendaftar(
@@ -152,15 +152,15 @@ extension PendaftaranItemMapper on PendaftaranItem {
       ),
       DokumenPendaftar(
         kode: 'Ijazah',
-        judulHeader: 'IJAZAH / SKL',
+        judulHeader: 'IJAZAH / SKL / RAPOR',
         labelRingkas: 'Ijazah',
         status: ijazah,
       ),
       DokumenPendaftar(
-        kode: 'Transkrip',
-        judulHeader: 'TRANSKRIP NILAI',
-        labelRingkas: transkripLabelRingkas,
-        status: transkrip,
+        kode: 'SKHU',
+        judulHeader: 'SKHU / DAFTAR NILAI',
+        labelRingkas: skhuLabelRingkas,
+        status: skhu,
       ),
     ];
   }
@@ -170,31 +170,31 @@ extension PendaftaranItemMapper on PendaftaranItem {
       nik: '2171\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u20220001',
       tanggalLahir: '12 Mar 2006',
       asalSekolah: 'SMKN 1 Batam',
-      kuotaTersediaLabel: 'Masuk',
+      kuotaTersediaLabel: 'Sisa 12',
       dokumenDiajukan: _buildDokumen(
         ktp: StatusDokumen.valid,
         ijazah: StatusDokumen.valid,
-        transkrip: StatusDokumen.belum,
+        skhu: StatusDokumen.belum,
       ),
     ),
     'PV-2026-000114': _ProfilPendaftarMeta(
       nik: '2171\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u20220014',
       tanggalLahir: '21 Mei 2006',
       asalSekolah: 'SMKN 2 Batam',
-      kuotaTersediaLabel: 'Masuk',
+      kuotaTersediaLabel: 'Sisa 12',
       dokumenDiajukan: _buildDokumen(),
     ),
     'PV-2026-000123': const _ProfilPendaftarMeta(
       nik: '2171\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u20220023',
       tanggalLahir: '08 Agu 2005',
       asalSekolah: 'SMAN 1 Batam',
-      kuotaTersediaLabel: 'Masuk',
+      kuotaTersediaLabel: 'Sisa 8',
     ),
     'PV-2026-000131': const _ProfilPendaftarMeta(
       nik: '2171\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u20220031',
       tanggalLahir: '15 Feb 2006',
       asalSekolah: 'SMKN 3 Batam',
-      kuotaTersediaLabel: 'Masuk',
+      kuotaTersediaLabel: 'Sisa 12',
       riwayatWaktu: 'Rina Lestari \u00b7 18 Nov 2026 10:42',
       riwayatDeskripsi:
           'Berkas Perlu Revisi \u00b7 KTP ditolak: Scan buram / tidak terbaca',
@@ -212,18 +212,18 @@ extension PendaftaranItemMapper on PendaftaranItem {
       nik: '2171\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u20220053',
       tanggalLahir: '27 Jul 2006',
       asalSekolah: 'SMKN 5 Batam',
-      kuotaTersediaLabel: 'Masuk',
+      kuotaTersediaLabel: 'Sisa 5',
       dokumenDiajukan: _buildDokumen(
         ktp: StatusDokumen.valid,
         ijazah: StatusDokumen.belum,
-        transkrip: StatusDokumen.belum,
+        skhu: StatusDokumen.belum,
       ),
     ),
     'PV-2026-000164': const _ProfilPendaftarMeta(
       nik: '2171\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u20220064',
       tanggalLahir: '19 Okt 2006',
       asalSekolah: 'SMAN 3 Batam',
-      kuotaTersediaLabel: 'Masuk',
+      kuotaTersediaLabel: 'Sisa 8',
       riwayatWaktu: 'Revisi Masuk \u00b7 19 Nov 2026 08:30',
       riwayatDeskripsi:
           'Pendaftar mengunggah ulang dokumen KTP setelah revisi',
@@ -280,15 +280,14 @@ extension PendaftaranItemMapper on PendaftaranItem {
           statusBerkas: StatusBerkas.valid,
           statusKuota: StatusKuota.masuk,
           kuotaLabel: 'Masuk',
-          riwayatWaktu: meta?.riwayatWaktu ?? 'Disetujui \u00b7 19 Nov 2026 10:42',
+          riwayatWaktu: meta?.riwayatWaktu ?? 'Rina Lestari \u00b7 18 Nov 2026 10:42',
           riwayatDeskripsi:
               meta?.riwayatDeskripsi ??
               'Berkas Valid (3/3 dokumen) \u00b7 Masuk Kuota',
           dokumen: _buildDokumen(
             ktp: StatusDokumen.valid,
             ijazah: StatusDokumen.valid,
-            transkrip: StatusDokumen.valid,
-            transkripLabelRingkas: 'Transkrip Nilai',
+            skhu: StatusDokumen.valid,
           ),
         );
       case PendaftaranStatusFilter.perluRevisi:
@@ -301,7 +300,7 @@ extension PendaftaranItemMapper on PendaftaranItem {
           asalSekolah: asalSekolah,
           statusBerkas: StatusBerkas.perluRevisi,
           statusKuota: StatusKuota.belumDitempatkan,
-          kuotaLabel: 'Masuk',
+          kuotaLabel: 'Belum ditempatkan',
           riwayatWaktu:
               meta?.riwayatWaktu ?? 'Rina Lestari \u00b7 18 Nov 2026 10:42',
           riwayatDeskripsi:
@@ -310,7 +309,7 @@ extension PendaftaranItemMapper on PendaftaranItem {
           dokumen: _buildDokumen(
             ktp: StatusDokumen.ditolak,
             ijazah: StatusDokumen.valid,
-            transkrip: StatusDokumen.valid,
+            skhu: StatusDokumen.valid,
             ktpAlasanPenolakan: const ['Scan buram / tidak terbaca'],
           ),
         );
@@ -328,7 +327,7 @@ extension PendaftaranItemMapper on PendaftaranItem {
           urutanTunggu: meta?.urutanTunggu ?? 3,
           kuotaTerisi: meta?.kuotaTerisi ?? 30,
           kuotaMaksimal: meta?.kuotaMaksimal ?? 30,
-          dokumen: _buildDokumen(transkripLabelRingkas: 'Transkrip Nilai'),
+          dokumen: _buildDokumen(),
         );
       case PendaftaranStatusFilter.revisiMasuk:
         return Pendaftar(
@@ -340,7 +339,7 @@ extension PendaftaranItemMapper on PendaftaranItem {
           asalSekolah: asalSekolah,
           statusBerkas: StatusBerkas.diajukan,
           statusKuota: StatusKuota.tersedia,
-          kuotaLabel: meta?.kuotaTersediaLabel ?? 'Masuk',
+          kuotaLabel: meta?.kuotaTersediaLabel ?? 'Sisa 12',
           riwayatWaktu:
               meta?.riwayatWaktu ?? 'Revisi Masuk \u00b7 19 Nov 2026 08:30',
           riwayatDeskripsi:
@@ -349,7 +348,7 @@ extension PendaftaranItemMapper on PendaftaranItem {
           dokumen: _buildDokumen(
             ktp: StatusDokumen.belum,
             ijazah: StatusDokumen.valid,
-            transkrip: StatusDokumen.valid,
+            skhu: StatusDokumen.valid,
           ),
         );
       case PendaftaranStatusFilter.diajukanBaru:
@@ -363,7 +362,7 @@ extension PendaftaranItemMapper on PendaftaranItem {
           asalSekolah: asalSekolah,
           statusBerkas: StatusBerkas.diajukan,
           statusKuota: StatusKuota.tersedia,
-          kuotaLabel: meta?.kuotaTersediaLabel ?? 'Masuk',
+          kuotaLabel: meta?.kuotaTersediaLabel ?? 'Sisa 12',
           dokumen: meta?.dokumenDiajukan ?? _buildDokumen(),
         );
     }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/pv_app_bar.dart';
 import '../../../../core/widgets/pv_bottom_sheet.dart';
 import '../../../../core/widgets/pv_button.dart';
@@ -43,14 +44,7 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
   void initState() {
     super.initState();
     _pendaftar = widget.pendaftar;
-    if (widget.showSavedSnackbarOnOpen) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _showSavedSnackbar();
-      });
-    }
   }
-
-  void _showSavedSnackbar() => PvToast.show(context, 'Keputusan tersimpan');
 
   void _updatePendaftar(Pendaftar updated) {
     setState(() {
@@ -166,6 +160,8 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
   }
 
   Future<void> _handleSelesaikan() async {
+    if (!_pendaftar.semuaDokumenDiputuskan) return;
+
     if (_pendaftar.adaDokumenDitolak) {
       final confirmed = await KonfirmasiTolakDialog.show(context, _pendaftar);
       if (!confirmed || !mounted) return;
@@ -174,13 +170,11 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
         _pendaftar.copyWith(
           statusBerkas: StatusBerkas.perluRevisi,
           statusKuota: StatusKuota.belumDitempatkan,
-          kuotaLabel: 'Masuk',
+          kuotaLabel: 'Belum ditempatkan',
           riwayatWaktu: 'Rina Lestari \u00b7 18 Nov 2026 10:42',
           riwayatDeskripsi: _buildTolakRiwayatDeskripsi(),
         ),
       );
-
-      _showSavedSnackbar();
       return;
     }
 
@@ -199,14 +193,12 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
         statusKuota: isWaitingList ? StatusKuota.daftarTunggu : StatusKuota.masuk,
         kuotaLabel: isWaitingList ? 'Daftar Tunggu' : 'Masuk',
         dokumen: updatedDocs,
-        riwayatWaktu: 'Disetujui \u00b7 19 Nov 2026 10:42',
+        riwayatWaktu: 'Rina Lestari \u00b7 18 Nov 2026 10:42',
         riwayatDeskripsi: isWaitingList
             ? 'Berkas Valid (${updatedDocs.length}/${updatedDocs.length} dokumen) \u00b7 Daftar Tunggu'
             : 'Berkas Valid (${updatedDocs.length}/${updatedDocs.length} dokumen) \u00b7 Masuk Kuota',
       ),
     );
-
-    _showSavedSnackbar();
   }
 
   @override
@@ -242,7 +234,7 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
               const SizedBox(height: AppSpacing.space16),
               VerifikasiDokumenSection(
                 pendaftar: _pendaftar,
-                showStatusInline: !isValid && !isDaftarTunggu,
+                showStatusInline: isDiajukan && !isDaftarTunggu,
                 onTapDokumen: _openZoomDokumen,
                 onLongPressDokumen:
                     isDiajukan ? _openDokumenActionSheet : null,
@@ -257,6 +249,13 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
               ],
               const SizedBox(height: AppSpacing.space16),
               VerifikasiRiwayatSection(pendaftar: _pendaftar),
+              if (!isDiajukan) ...[
+                const SizedBox(height: AppSpacing.space16),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: _KeputusanTersimpanBadge(),
+                ),
+              ],
               if (isDiajukan) ...[
                 const SizedBox(height: AppSpacing.space20),
                 PvButton(
@@ -264,12 +263,50 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
                   variant: PvButtonVariant.primary,
                   size: PvButtonSize.large,
                   isFullWidth: true,
-                  onPressed: _handleSelesaikan,
+                  onPressed: _pendaftar.semuaDokumenDiputuskan
+                      ? _handleSelesaikan
+                      : null,
                 ),
               ],
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _KeputusanTersimpanBadge extends StatelessWidget {
+  const _KeputusanTersimpanBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.space12,
+        vertical: AppSpacing.space8,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.successBg,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
+        border: Border.all(color: AppColors.successBorder, width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.check_rounded,
+            size: 16,
+            color: AppColors.success,
+          ),
+          const SizedBox(width: AppSpacing.space8),
+          Text(
+            'Keputusan tersimpan',
+            style: AppTextStyles.labelCompact.copyWith(
+              color: AppColors.success,
+            ),
+          ),
+        ],
       ),
     );
   }

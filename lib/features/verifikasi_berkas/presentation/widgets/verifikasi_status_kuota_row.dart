@@ -20,7 +20,10 @@ class VerifikasiStatusKuotaRow extends StatelessWidget {
     final berkasVariant = switch (pendaftar.statusBerkas) {
       StatusBerkas.valid => PvBadgeVariant.approved,
       StatusBerkas.perluRevisi => PvBadgeVariant.rejected,
-      StatusBerkas.diajukan => PvBadgeVariant.pending,
+      StatusBerkas.diajukan =>
+        pendaftar.statusKuota == StatusKuota.daftarTunggu
+            ? PvBadgeVariant.neutral
+            : PvBadgeVariant.pending,
     };
 
     final kuotaVariant = switch (pendaftar.statusKuota) {
@@ -30,9 +33,13 @@ class VerifikasiStatusKuotaRow extends StatelessWidget {
       StatusKuota.daftarTunggu => PvBadgeVariant.neutral,
     };
 
-    final kuotaLabel = pendaftar.statusKuota == StatusKuota.daftarTunggu
-        ? 'Daftar Tunggu'
-        : 'Masuk';
+    final kuotaLabel = switch (pendaftar.statusKuota) {
+      StatusKuota.daftarTunggu => 'Daftar Tunggu',
+      StatusKuota.belumDitempatkan => 'Belum ditempatkan',
+      StatusKuota.masuk => 'Masuk',
+      StatusKuota.tersedia =>
+        pendaftar.kuotaLabel.isNotEmpty ? pendaftar.kuotaLabel : 'Sisa 12',
+    };
 
     return Row(
       children: [
@@ -48,6 +55,7 @@ class VerifikasiStatusKuotaRow extends StatelessWidget {
                   label: pendaftar.statusBerkas.label,
                   variant: berkasVariant,
                   compact: true,
+                  maxLines: 2,
                 ),
               ],
             ),
@@ -66,6 +74,7 @@ class VerifikasiStatusKuotaRow extends StatelessWidget {
                   label: kuotaLabel,
                   variant: kuotaVariant,
                   compact: true,
+                  maxLines: 2,
                 ),
               ],
             ),

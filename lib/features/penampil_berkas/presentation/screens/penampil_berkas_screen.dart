@@ -183,7 +183,7 @@ class _PenampilBerkasScreenState extends State<PenampilBerkasScreen> {
   }
 
   String _documentLabel(DokumenPendaftar dokumen) {
-    return dokumen.kode == 'SKHU' ? 'Transkrip' : dokumen.kode;
+    return dokumen.kode;
   }
 
   @override
