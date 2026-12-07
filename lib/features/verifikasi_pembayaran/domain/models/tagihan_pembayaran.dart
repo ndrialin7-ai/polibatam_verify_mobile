@@ -12,8 +12,8 @@ enum JenisTagihan {
 
 /// Status berkas pendaftar yang menjadi syarat gerbang ganda pembayaran.
 enum StatusBerkasPembayaran {
-  valid('Diterima'),
-  menungguVerifikasi('Menunggu');
+  valid('Valid'),
+  menungguVerifikasi('Menunggu Verifikasi');
 
   const StatusBerkasPembayaran(this.label);
   final String label;
@@ -21,8 +21,8 @@ enum StatusBerkasPembayaran {
 
 /// Status verifikasi pembayaran tagihan (sesuai status resmi Tagihan).
 enum StatusPembayaran {
-  menungguVerifikasi('Menunggu'),
-  lunas('Diterima'),
+  menungguVerifikasi('Menunggu Verifikasi'),
+  lunas('Valid'),
   ditolak('Ditolak');
 
   const StatusPembayaran(this.label);
@@ -92,9 +92,13 @@ class TagihanPembayaran {
   final List<String> alasanPenolakan;
   final String? catatanPenolakan;
 
-  String get headerSubtitle => npd != null && npd!.isNotEmpty && isSemester2
-      ? 'NPD $npd \u00b7 $peminatan'
-      : 'No. Pendaftaran $noPendaftaran \u00b7 $peminatan';
+  String get headerSubtitle {
+    if (jenisTagihan == JenisTagihan.semester) {
+      final kodeNpd = (npd != null && npd!.isNotEmpty) ? npd! : npdKandidat;
+      return 'NPD $kodeNpd \u00b7 $peminatan';
+    }
+    return 'No. Pendaftaran $noPendaftaran \u00b7 $peminatan';
+  }
 
   /// Nominal tagihan lengkap beserta kode uniknya untuk ditampilkan pada
   /// pencocokan tagihan (terpisah dari [nominalThumbnail] pada Bukti Transfer).
@@ -149,18 +153,18 @@ class TagihanPembayaran {
     );
   }
 
-  /// Dummy VK1 · Andi Pratama (Biaya Semester 1, Menunggu).
+  /// Dummy VK1 · Andi Pratama (Biaya Formulir, Menunggu Verifikasi).
   static const TagihanPembayaran dummyVk1 = TagihanPembayaran(
     nama: 'Andi Pratama',
     noPendaftaran: 'PV-2026-000101',
     peminatan: 'Rekayasa Perangkat Lunak',
-    jenisTagihan: JenisTagihan.semester,
-    keperluan: 'Biaya Semester 1',
-    nominalFormatted: 'Rp 1.500.000',
-    nominalThumbnail: 'Rp 1.500.000',
-    nominalCocokText: 'Rp 1.500.101 \u00b7 cocok \u2713 (kode unik 101)',
+    jenisTagihan: JenisTagihan.formulir,
+    keperluan: 'Biaya Formulir',
+    nominalFormatted: 'Rp 350.284',
+    nominalThumbnail: 'Rp 350.284',
+    nominalCocokText: 'Rp 350.284 \u00b7 cocok \u2713 (kode unik 284)',
     rekeningTujuan: 'BNI 0123456789',
-    kodeReferensi: 'PV-2026-000101\u2013S1',
+    kodeReferensi: 'TG-2026-000412',
     namaPengirim: 'Andi Pratama \u00b7 BNI \u2022\u20224521',
     tanggalTransfer: '16 Nov 2026',
     statusBerkas: StatusBerkasPembayaran.valid,
@@ -181,13 +185,13 @@ class TagihanPembayaran {
     nama: 'Andi Pratama',
     noPendaftaran: 'PV-2026-000101',
     peminatan: 'Rekayasa Perangkat Lunak',
-    jenisTagihan: JenisTagihan.semester,
-    keperluan: 'Biaya Semester 1',
-    nominalFormatted: 'Rp 1.500.000',
-    nominalThumbnail: 'Rp 1.500.000',
-    nominalCocokText: 'Rp 1.500.101 \u00b7 cocok \u2713 (kode unik 101)',
+    jenisTagihan: JenisTagihan.formulir,
+    keperluan: 'Biaya Formulir',
+    nominalFormatted: 'Rp 350.284',
+    nominalThumbnail: 'Rp 350.284',
+    nominalCocokText: 'Rp 350.284 \u00b7 cocok \u2713 (kode unik 284)',
     rekeningTujuan: 'BNI 0123456789',
-    kodeReferensi: 'PV-2026-000101\u2013S1',
+    kodeReferensi: 'TG-2026-000412',
     namaPengirim: 'Andi Pratama \u00b7 BNI \u2022\u20224521',
     tanggalTransfer: '16 Nov 2026',
     statusBerkas: StatusBerkasPembayaran.valid,
@@ -203,7 +207,7 @@ class TagihanPembayaran {
       ),
       RiwayatPembayaranEntry(
         waktu: 'Budi Santoso \u00b7 19 Nov 2026 09:15',
-        deskripsi: 'Pembayaran Semester 1 diterima \u00b7 NPD terbit',
+        deskripsi: 'Tagihan formulir Lunas \u00b7 NPD MC-2026-RPL-0001 terbit',
       ),
     ],
   );
@@ -213,13 +217,13 @@ class TagihanPembayaran {
     nama: 'Andi Pratama',
     noPendaftaran: 'PV-2026-000101',
     peminatan: 'Rekayasa Perangkat Lunak',
-    jenisTagihan: JenisTagihan.semester,
-    keperluan: 'Biaya Semester 1',
-    nominalFormatted: 'Rp 1.500.000',
-    nominalThumbnail: 'Rp 1.500.000',
-    nominalCocokText: 'Rp 1.500.101 \u00b7 cocok \u2713 (kode unik 101)',
+    jenisTagihan: JenisTagihan.formulir,
+    keperluan: 'Biaya Formulir',
+    nominalFormatted: 'Rp 350.284',
+    nominalThumbnail: 'Rp 350.284',
+    nominalCocokText: 'Rp 350.284 \u00b7 cocok \u2713 (kode unik 284)',
     rekeningTujuan: 'BNI 0123456789 (Rek. institusi)',
-    kodeReferensi: 'PV-2026-000101\u2013S1',
+    kodeReferensi: 'TG-2026-000412',
     namaPengirim: 'Andi Pratama \u00b7 BNI \u2022\u20224521 \u00b7 16 Nov',
     tanggalTransfer: '16 Nov 2026',
     statusBerkas: StatusBerkasPembayaran.menungguVerifikasi,
@@ -240,7 +244,7 @@ class TagihanPembayaran {
     nominalThumbnail: 'Rp 1.500.000',
     nominalCocokText: 'Rp 1.500.101 \u00b7 cocok \u2713 (kode unik 101)',
     rekeningTujuan: 'BNI 0123456789 (Rek. institusi)',
-    kodeReferensi: 'PV-2026-000101\u2013S1',
+    kodeReferensi: 'TG-2026-000412',
     namaPengirim: 'Andi Pratama \u00b7 BNI \u2022\u20224521 \u00b7 16 Nov',
     tanggalTransfer: '16 Nov 2026',
     statusBerkas: StatusBerkasPembayaran.valid,
@@ -253,7 +257,7 @@ class TagihanPembayaran {
     riwayat: [
       RiwayatPembayaranEntry(
         waktu: 'Budi Santoso \u00b7 19 Nov 2026 09:15',
-        deskripsi: 'Pembayaran Semester 1 diterima \u00b7 NPD MC-2026-RPL-0001',
+        deskripsi: 'Tagihan formulir Lunas \u00b7 NPD MC-2026-RPL-0001 terbit',
       ),
       RiwayatPembayaranEntry(
         waktu: 'Budi Santoso \u00b7 20 Feb 2027 10:05',
@@ -264,42 +268,18 @@ class TagihanPembayaran {
 
   /// Daftar dummy PK1 (7 pendaftar pembayaran yang sama dengan Admin SILAU).
   static const List<TagihanPembayaran> defaultList = [
-    TagihanPembayaran(
-      nama: 'Andi Pratama',
-      noPendaftaran: 'PV-2026-000101',
-      peminatan: 'Rekayasa Perangkat Lunak',
-      jenisTagihan: JenisTagihan.formulir,
-      keperluan: 'Biaya Formulir',
-      nominalFormatted: 'Rp 350.000',
-      nominalThumbnail: 'Rp 350.000',
-      nominalCocokText: 'Rp 350.284 \u00b7 cocok \u2713 (kode unik 284)',
-      rekeningTujuan: 'BNI 0123456789',
-      kodeReferensi: 'PV-2026-000101\u2013FM',
-      namaPengirim: 'Andi Pratama \u00b7 BNI \u2022\u20224521',
-      tanggalTransfer: '16 Nov 2026',
-      statusBerkas: StatusBerkasPembayaran.valid,
-      statusPembayaran: StatusPembayaran.menungguVerifikasi,
-      statusDaftarLabel: 'Siap diputuskan',
-      statusDaftarBadgeVariant: PvBadgeVariant.pending,
-      npdKandidat: 'MC-2026-RPL-0001',
-      riwayat: [
-        RiwayatPembayaranEntry(
-          waktu: 'Rina Lestari \u00b7 18 Nov 2026 10:42',
-          deskripsi: 'Berkas Valid (3/3 dokumen) \u00b7 Masuk Kuota',
-        ),
-      ],
-    ),
+    dummyVk1,
     TagihanPembayaran(
       nama: 'Bella Safitri',
       noPendaftaran: 'PV-2026-000114',
       peminatan: 'Rekayasa Multimedia',
       jenisTagihan: JenisTagihan.formulir,
       keperluan: 'Biaya Formulir',
-      nominalFormatted: 'Rp 350.000',
-      nominalThumbnail: 'Rp 350.000',
+      nominalFormatted: 'Rp 350.117',
+      nominalThumbnail: 'Rp 350.117',
       nominalCocokText: 'Rp 350.117 \u00b7 cocok \u2713 (kode unik 117)',
       rekeningTujuan: 'BNI 0123456789',
-      kodeReferensi: 'PV-2026-000114\u2013FM',
+      kodeReferensi: 'TG-2026-000418',
       namaPengirim: 'Bella Safitri \u00b7 BNI \u2022\u20227712',
       tanggalTransfer: '17 Nov 2026',
       statusBerkas: StatusBerkasPembayaran.valid,
@@ -320,11 +300,11 @@ class TagihanPembayaran {
       peminatan: 'Akuntansi',
       jenisTagihan: JenisTagihan.formulir,
       keperluan: 'Biaya Formulir',
-      nominalFormatted: 'Rp 350.000',
-      nominalThumbnail: 'Rp 350.000',
+      nominalFormatted: 'Rp 350.284',
+      nominalThumbnail: 'Rp 350.284',
       nominalCocokText: 'Rp 350.284 \u00b7 cocok \u2713 (kode unik 284)',
       rekeningTujuan: 'BNI 0123456789',
-      kodeReferensi: 'PV-2026-000123\u2013FM',
+      kodeReferensi: 'TG-2026-000422',
       namaPengirim: 'Chandra Wijaya \u00b7 BRI \u2022\u20221209',
       tanggalTransfer: '17 Nov 2026',
       statusBerkas: StatusBerkasPembayaran.valid,
@@ -353,15 +333,17 @@ class TagihanPembayaran {
       keperluan: 'Biaya Semester 2',
       nominalFormatted: 'Rp 1.500.000',
       nominalThumbnail: 'Rp 1.500.000',
-      nominalCocokText: 'Rp 1.500.000 \u00b7 cocok \u2713',
+      nominalCocokText: 'Rp 1.500.131 \u00b7 cocok \u2713 (kode unik 131)',
       rekeningTujuan: 'BNI 0123456789 (Rek. institusi)',
-      kodeReferensi: 'PV-2026-000131\u2013S2',
+      kodeReferensi: 'TG-2026-000431',
       namaPengirim: 'Dewi Anggraini \u00b7 Mandiri \u2022\u20228831',
       tanggalTransfer: '18 Nov 2026',
       statusBerkas: StatusBerkasPembayaran.menungguVerifikasi,
       statusPembayaran: StatusPembayaran.menungguVerifikasi,
       statusDaftarLabel: 'Menunggu berkas',
       statusDaftarBadgeVariant: PvBadgeVariant.rejected,
+      npd: 'MC-2026-RPL-0004',
+      npdKandidat: 'MC-2026-RPL-0004',
       isSemester2: true,
       riwayat: [],
     ),
@@ -371,11 +353,11 @@ class TagihanPembayaran {
       peminatan: 'Administrasi Bisnis',
       jenisTagihan: JenisTagihan.formulir,
       keperluan: 'Biaya Formulir',
-      nominalFormatted: 'Rp 350.000',
-      nominalThumbnail: 'Rp 350.000',
+      nominalFormatted: 'Rp 350.117',
+      nominalThumbnail: 'Rp 350.117',
       nominalCocokText: 'Rp 350.117 \u00b7 cocok \u2713 (kode unik 117)',
       rekeningTujuan: 'BNI 0123456789',
-      kodeReferensi: 'PV-2026-000142\u2013FM',
+      kodeReferensi: 'TG-2026-000442',
       namaPengirim: 'Eko Saputra \u00b7 BNI \u2022\u20225510',
       tanggalTransfer: '18 Nov 2026',
       statusBerkas: StatusBerkasPembayaran.menungguVerifikasi,
@@ -390,11 +372,11 @@ class TagihanPembayaran {
       peminatan: 'Teknik Mesin',
       jenisTagihan: JenisTagihan.formulir,
       keperluan: 'Biaya Formulir',
-      nominalFormatted: 'Rp 350.000',
-      nominalThumbnail: 'Rp 350.000',
+      nominalFormatted: 'Rp 350.284',
+      nominalThumbnail: 'Rp 350.284',
       nominalCocokText: 'Rp 350.284 \u00b7 cocok \u2713 (kode unik 284)',
       rekeningTujuan: 'BNI 0123456789',
-      kodeReferensi: 'PV-2026-000153\u2013FM',
+      kodeReferensi: 'TG-2026-000453',
       namaPengirim: 'Fadli Nugraha \u00b7 BCA \u2022\u20223341',
       tanggalTransfer: '18 Nov 2026',
       statusBerkas: StatusBerkasPembayaran.valid,
@@ -417,15 +399,17 @@ class TagihanPembayaran {
       keperluan: 'Biaya Semester 2',
       nominalFormatted: 'Rp 1.500.000',
       nominalThumbnail: 'Rp 1.500.000',
-      nominalCocokText: 'Rp 1.500.000 \u00b7 cocok \u2713',
+      nominalCocokText: 'Rp 1.500.164 \u00b7 cocok \u2713 (kode unik 164)',
       rekeningTujuan: 'BNI 0123456789 (Rek. institusi)',
-      kodeReferensi: 'PV-2026-000164\u2013S2',
+      kodeReferensi: 'TG-2026-000464',
       namaPengirim: 'Gita Permata \u00b7 BNI \u2022\u20226620',
       tanggalTransfer: '19 Nov 2026',
       statusBerkas: StatusBerkasPembayaran.menungguVerifikasi,
       statusPembayaran: StatusPembayaran.menungguVerifikasi,
       statusDaftarLabel: 'Menunggu berkas',
       statusDaftarBadgeVariant: PvBadgeVariant.neutral,
+      npd: 'MC-2026-AKT-0007',
+      npdKandidat: 'MC-2026-AKT-0007',
       isSemester2: true,
       riwayat: [],
     ),

@@ -116,7 +116,7 @@ class _DetailPembayaranScreenState extends State<DetailPembayaranScreen> {
       final npd = tagihan.npd ?? tagihan.npdKandidat;
       return 'Lunas \u00b7 NPD $npd terbit \u00b7 Semester 1 aktif';
     }
-    return 'Lunas \u00b7 NPD terbit \u00b7 tagihan Semester 1 terbit';
+    return 'Lunas \u00b7 NPD terbit \u00b7 tagihan Sem. 1 terbit';
   }
 
   Future<void> _openZoomBuktiTransfer() async {

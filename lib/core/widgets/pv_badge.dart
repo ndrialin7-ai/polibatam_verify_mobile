@@ -60,12 +60,14 @@ class PvBadge extends StatelessWidget {
     this.variant = PvBadgeVariant.neutral,
     this.icon,
     this.compact = false,
+    this.maxLines = 1,
   });
 
   final String label;
   final PvBadgeVariant variant;
   final IconData? icon;
   final bool compact;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +93,7 @@ class PvBadge extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              maxLines: 1,
+              maxLines: maxLines,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.caption.copyWith(
                 color: palette.foreground,
