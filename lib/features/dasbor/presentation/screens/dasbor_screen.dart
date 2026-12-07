@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../pendaftaran/presentation/screens/pendaftaran_screen.dart';
+import '../../../verifikasi_pembayaran/domain/models/tagihan_pembayaran.dart';
 import 'dasbor_keuangan_screen.dart';
 import 'dasbor_silau_screen.dart';
 
@@ -12,8 +13,11 @@ class DasborScreen extends StatelessWidget {
     this.subjudulPetugas,
     this.isKeuangan = true,
     this.items = PendaftaranScreen.defaultItems,
+    this.pembayaranItems = TagihanPembayaran.defaultList,
+    this.onTagihanChanged,
     this.onOpenDaftar,
     this.onNavigateToPendaftaran,
+    this.onNavigateToPembayaran,
     this.onOpenFastVerify,
     this.showBackButton = false,
   });
@@ -22,8 +26,11 @@ class DasborScreen extends StatelessWidget {
   final String? subjudulPetugas;
   final bool isKeuangan;
   final List<PendaftaranItem> items;
+  final List<TagihanPembayaran> pembayaranItems;
+  final ValueChanged<TagihanPembayaran>? onTagihanChanged;
   final VoidCallback? onOpenDaftar;
   final ValueChanged<PendaftaranStatusFilter>? onNavigateToPendaftaran;
+  final ValueChanged<String>? onNavigateToPembayaran;
   final VoidCallback? onOpenFastVerify;
   final bool showBackButton;
 
@@ -33,11 +40,14 @@ class DasborScreen extends StatelessWidget {
       return DasborKeuanganScreen(
         namaPetugas: namaPetugas,
         subjudulPetugas: subjudulPetugas ?? 'Admin Keuangan',
+        pembayaranItems: pembayaranItems,
+        onTagihanChanged: onTagihanChanged,
         onOpenDaftar:
             onOpenDaftar ??
             (onNavigateToPendaftaran != null
                 ? () => onNavigateToPendaftaran!(PendaftaranStatusFilter.semua)
                 : null),
+        onNavigateToPembayaran: onNavigateToPembayaran,
         onOpenFastVerify: onOpenFastVerify,
         showBackButton: showBackButton,
       );

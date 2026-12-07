@@ -10,10 +10,12 @@ class PembayaranTerverifikasiItem {
   const PembayaranTerverifikasiItem({
     required this.judul,
     required this.subjudul,
+    this.onTap,
   });
 
   final String judul;
   final String subjudul;
+  final VoidCallback? onTap;
 }
 
 /// D2 · Kartu daftar pembayaran terverifikasi terbaru dengan titik indikator biru.
@@ -33,8 +35,8 @@ class PembayaranTerverifikasiList extends StatelessWidget {
       subjudul: 'Akuntansi \u00b7 18 Nov 16:20',
     ),
     PembayaranTerverifikasiItem(
-      judul: 'Gita Ramadhani \u00b7 Semester 2 \u00b7 Rp 1.500.000',
-      subjudul: 'Rekayasa Multimedia \u00b7 18 Nov 11:05',
+      judul: 'Gita Permata \u00b7 Semester 2 \u00b7 Rp 1.500.000',
+      subjudul: 'Akuntansi \u00b7 18 Nov 11:05',
     ),
   ];
 
@@ -70,41 +72,54 @@ class _TerverifikasiRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.space4),
-          child: Container(
-            width: AppSpacing.space8,
-            height: AppSpacing.space8,
-            decoration: const BoxDecoration(
-              color: AppColors.accentCyan,
-              shape: BoxShape.circle,
-            ),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: item.onTap ?? () {},
+        borderRadius: BorderRadius.circular(AppSpacing.space8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.space4,
+            horizontal: AppSpacing.space4,
           ),
-        ),
-        const SizedBox(width: AppSpacing.space12),
-        Expanded(
-          child: Column(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                item.judul,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w500,
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.space4),
+                child: Container(
+                  width: AppSpacing.space8,
+                  height: AppSpacing.space8,
+                  decoration: const BoxDecoration(
+                    color: AppColors.accentCyan,
+                    shape: BoxShape.circle,
+                  ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.space4),
-              Text(
-                item.subjudul,
-                style: AppTextStyles.caption,
+              const SizedBox(width: AppSpacing.space12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.judul,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.space4),
+                    Text(
+                      item.subjudul,
+                      style: AppTextStyles.caption,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

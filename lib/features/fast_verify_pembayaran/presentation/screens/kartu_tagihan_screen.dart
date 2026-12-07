@@ -14,11 +14,13 @@ class KartuTagihanScreen extends StatefulWidget {
   const KartuTagihanScreen({
     super.key,
     this.initialQueue,
+    this.onTagihanChanged,
     this.onKembaliDashboard,
     this.onLihatPendaftaran,
   });
 
   final List<TagihanPembayaran>? initialQueue;
+  final ValueChanged<TagihanPembayaran>? onTagihanChanged;
   final VoidCallback? onKembaliDashboard;
   final VoidCallback? onLihatPendaftaran;
 
@@ -61,6 +63,30 @@ class _KartuTagihanScreenState extends State<KartuTagihanScreen> {
       _next();
       return;
     }
+    final npdTerbit = tagihan.npd ?? tagihan.npdKandidat;
+    final banner = tagihan.isSemester2
+        ? 'Status semester diperbarui \u00b7 Semester 2 aktif'
+        : 'Lunas \u00b7 NPD $npdTerbit terbit';
+    final deskripsiRiwayat = tagihan.isSemester2
+        ? 'Pembayaran Semester 2 diterima \u00b7 Semester 2 aktif'
+        : tagihan.jenisTagihan == JenisTagihan.semester
+            ? 'Pembayaran Semester 1 diterima \u00b7 NPD terbit'
+            : 'Tagihan formulir Lunas \u00b7 NPD $npdTerbit terbit';
+    final updatedTagihan = tagihan.copyWith(
+      statusPembayaran: StatusPembayaran.lunas,
+      statusDaftarLabel: 'Lunas',
+      statusDaftarBadgeVariant: PvBadgeVariant.approved,
+      npd: npdTerbit,
+      bannerText: banner,
+      riwayat: [
+        ...tagihan.riwayat,
+        RiwayatPembayaranEntry(
+          waktu: 'Budi Santoso \u00b7 19 Nov 2026 09:15',
+          deskripsi: deskripsiRiwayat,
+        ),
+      ],
+    );
+    widget.onTagihanChanged?.call(updatedTagihan);
     _lunas += 1;
     PvToast.show(context, '${tagihan.nama} · ${tagihan.keperluan} Lunas');
     _next();
@@ -74,6 +100,27 @@ class _KartuTagihanScreenState extends State<KartuTagihanScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (result == null) return;
+    final ringkasanAlasan = [
+      ...result.alasan,
+      if (result.catatan != null && result.catatan!.isNotEmpty) result.catatan!,
+    ];
+    final alasanGabungan = ringkasanAlasan.join(', ');
+    final updatedTagihan = tagihan.copyWith(
+      statusPembayaran: StatusPembayaran.ditolak,
+      statusDaftarLabel: 'Ditolak',
+      statusDaftarBadgeVariant: PvBadgeVariant.rejected,
+      bannerText: 'Pembayaran Ditolak \u00b7 $alasanGabungan',
+      alasanPenolakan: result.alasan,
+      catatanPenolakan: result.catatan,
+      riwayat: [
+        ...tagihan.riwayat,
+        RiwayatPembayaranEntry(
+          waktu: 'Budi Santoso \u00b7 19 Nov 2026 09:15',
+          deskripsi: 'Pembayaran Ditolak \u00b7 $alasanGabungan',
+        ),
+      ],
+    );
+    widget.onTagihanChanged?.call(updatedTagihan);
     _ditolak += 1;
     PvToast.show(
       context,

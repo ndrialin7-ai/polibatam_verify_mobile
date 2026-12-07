@@ -6,6 +6,9 @@ import '../../../../core/widgets/pv_app_bar.dart';
 import '../../../../core/widgets/pv_toast.dart';
 import '../../../fast_verify_pembayaran/presentation/screens/kartu_tagihan_screen.dart';
 import '../../../notifikasi/presentation/screens/notifikasi_screen.dart';
+import '../../../verifikasi_pembayaran/domain/models/tagihan_pembayaran.dart';
+import '../../../verifikasi_pembayaran/presentation/screens/antrean_pembayaran_screen.dart';
+import '../../../verifikasi_pembayaran/state/pembayaran_store.dart';
 import '../widgets/antrean_alert_banner.dart';
 import '../widgets/dasbor_header_card.dart';
 import '../widgets/fast_verify_button.dart';
@@ -19,14 +22,20 @@ class DasborKeuanganScreen extends StatefulWidget {
     super.key,
     this.namaPetugas = 'Budi Santoso',
     this.subjudulPetugas = 'Admin Keuangan',
+    this.pembayaranItems = TagihanPembayaran.defaultList,
+    this.onTagihanChanged,
     this.onOpenDaftar,
+    this.onNavigateToPembayaran,
     this.onOpenFastVerify,
     this.showBackButton = false,
   });
 
   final String namaPetugas;
   final String subjudulPetugas;
+  final List<TagihanPembayaran> pembayaranItems;
+  final ValueChanged<TagihanPembayaran>? onTagihanChanged;
   final VoidCallback? onOpenDaftar;
+  final ValueChanged<String>? onNavigateToPembayaran;
   final VoidCallback? onOpenFastVerify;
   final bool showBackButton;
 
@@ -39,9 +48,30 @@ class _DasborKeuanganScreenState extends State<DasborKeuanganScreen> {
   String _selectedJenis = FilterLaporanChips.jenisOptions.first;
   String _selectedPeminatan = FilterLaporanChips.peminatanOptions.first;
 
+  List<TagihanPembayaran> get _filteredItems {
+    return widget.pembayaranItems.where((item) {
+      final matchesJenis = switch (_selectedJenis) {
+        'Biaya formulir' => item.jenisTagihan == JenisTagihan.formulir,
+        'Semester 1' =>
+          item.jenisTagihan == JenisTagihan.semester && !item.isSemester2,
+        'Semester 2' =>
+          item.jenisTagihan == JenisTagihan.semester && item.isSemester2,
+        _ => true,
+      };
+      final matchesPeminatan =
+          _selectedPeminatan == FilterLaporanChips.peminatanOptions.first ||
+              item.peminatan == _selectedPeminatan;
+      return matchesJenis && matchesPeminatan;
+    }).toList();
+  }
+
   void _openNotifikasi() {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const NotifikasiScreen()),
+      MaterialPageRoute(
+        builder: (_) => NotifikasiScreen(
+          items: NotifikasiScreen.buildKeuanganItems(widget.pembayaranItems),
+        ),
+      ),
     );
   }
 
@@ -51,12 +81,33 @@ class _DasborKeuanganScreenState extends State<DasborKeuanganScreen> {
       return;
     }
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const KartuTagihanScreen()),
+      MaterialPageRoute(
+        builder: (_) => KartuTagihanScreen(
+          initialQueue: widget.pembayaranItems,
+          onTagihanChanged: widget.onTagihanChanged,
+        ),
+      ),
     );
   }
 
-  void _openDaftar() {
-    widget.onOpenDaftar?.call();
+  void _openPembayaran(String status) {
+    if (widget.onNavigateToPembayaran != null) {
+      widget.onNavigateToPembayaran!(status);
+      return;
+    }
+    if (widget.onOpenDaftar != null) {
+      widget.onOpenDaftar!();
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AntreanPembayaranScreen(
+          items: widget.pembayaranItems,
+          initialStatus: status,
+          onTagihanChanged: widget.onTagihanChanged,
+        ),
+      ),
+    );
   }
 
   void _toastFilter(String label, String value) =>
@@ -64,6 +115,13 @@ class _DasborKeuanganScreenState extends State<DasborKeuanganScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final totalMenungguAntrean = widget.pembayaranItems.totalMenungguVerifikasi;
+    final filteredItems = _filteredItems;
+    final siapDiputuskan = filteredItems.totalSiapDiputuskan;
+    final menungguVerifikasi = filteredItems.totalMenungguVerifikasi;
+    final lunas = filteredItems.totalLunas;
+    final menungguBerkas = filteredItems.totalMenungguBerkas;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PvAppBar(
@@ -111,9 +169,9 @@ class _DasborKeuanganScreenState extends State<DasborKeuanganScreen> {
               ),
               const SizedBox(height: AppSpacing.space12),
               AntreanAlertBanner(
-                title: '12 pembayaran menunggu verifikasi',
+                title: '$totalMenungguAntrean pembayaran menunggu verifikasi',
                 message: 'Ketuk untuk membuka daftar \u203a',
-                onTap: _openDaftar,
+                onTap: () => _openPembayaran('Menunggu verifikasi'),
               ),
               const SizedBox(height: AppSpacing.space16),
               FilterLaporanChips(
@@ -138,22 +196,24 @@ class _DasborKeuanganScreenState extends State<DasborKeuanganScreen> {
                 children: [
                   Expanded(
                     child: StatCard(
-                      value: '8',
+                      value: '$siapDiputuskan',
                       label: 'Siap diputuskan',
                       icon: Icons.description_outlined,
-                      onTap: _openDaftar,
+                      actionLabel: 'Buka \u203a',
+                      revealActionOnInteract: true,
+                      onTap: () => _openPembayaran('Siap diputuskan'),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.space12),
                   Expanded(
                     child: StatCard(
-                      value: '12',
+                      value: '$menungguVerifikasi',
                       label: 'Menunggu verifikasi',
                       icon: Icons.schedule_rounded,
                       iconColor: AppColors.primary,
-                      highlighted: true,
                       actionLabel: 'Buka \u203a',
-                      onTap: _openDaftar,
+                      revealActionOnInteract: true,
+                      onTap: () => _openPembayaran('Menunggu verifikasi'),
                     ),
                   ),
                 ],
@@ -163,26 +223,25 @@ class _DasborKeuanganScreenState extends State<DasborKeuanganScreen> {
                 children: [
                   Expanded(
                     child: StatCard(
-                      value: '7',
-                      label: 'Lunas hari ini',
+                      value: '$lunas',
+                      label: 'Lunas',
                       icon: Icons.check_rounded,
                       iconColor: AppColors.success,
-                      onTap: () => PvToast.show(
-                        context,
-                        '7 pembayaran sudah Lunas hari ini',
-                        type: PvToastType.info,
-                      ),
+                      actionLabel: 'Buka \u203a',
+                      revealActionOnInteract: true,
+                      onTap: () => _openPembayaran('Lunas'),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.space12),
                   Expanded(
                     child: StatCard(
-                      value: '4',
+                      value: '$menungguBerkas',
                       label: 'Menunggu berkas',
                       icon: Icons.close_rounded,
                       iconColor: AppColors.danger,
                       actionLabel: 'Buka \u203a',
-                      onTap: _openDaftar,
+                      revealActionOnInteract: true,
+                      onTap: () => _openPembayaran('Menunggu berkas'),
                     ),
                   ),
                 ],

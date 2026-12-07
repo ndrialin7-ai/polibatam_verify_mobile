@@ -28,10 +28,12 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   final PendaftaranStore _pendaftaranStore = PendaftaranStore();
+  final PembayaranStore _pembayaranStore = PembayaranStore();
 
   @override
   void dispose() {
     _pendaftaranStore.dispose();
+    _pembayaranStore.dispose();
     super.dispose();
   }
 
@@ -45,7 +47,10 @@ class _MyAppState extends State<MyApp> {
         builder: (context) => SplashScreen(
           onInitialized: () => Navigator.of(context).pushReplacement(
             MaterialPageRoute(
-              builder: (_) => _LoginPage(store: _pendaftaranStore),
+              builder: (_) => _LoginPage(
+                store: _pendaftaranStore,
+                pembayaranStore: _pembayaranStore,
+              ),
             ),
           ),
         ),
@@ -80,10 +85,12 @@ class _Petugas {
 class _LoginPage extends StatefulWidget {
   const _LoginPage({
     required this.store,
+    required this.pembayaranStore,
     this.afterLogout = false,
   });
 
   final PendaftaranStore store;
+  final PembayaranStore pembayaranStore;
   final bool afterLogout;
 
   @override
@@ -109,6 +116,7 @@ class _LoginPageState extends State<_LoginPage> {
         builder: (_) => _TwoFactorPage(
           petugas: _Petugas.fromEmail(email),
           store: widget.store,
+          pembayaranStore: widget.pembayaranStore,
         ),
       ),
     );
@@ -126,10 +134,12 @@ class _TwoFactorPage extends StatelessWidget {
   const _TwoFactorPage({
     required this.petugas,
     required this.store,
+    required this.pembayaranStore,
   });
 
   final _Petugas petugas;
   final PendaftaranStore store;
+  final PembayaranStore pembayaranStore;
 
   @override
   Widget build(BuildContext context) {
@@ -146,6 +156,7 @@ class _TwoFactorPage extends StatelessWidget {
             builder: (_) => _MainShell(
               petugas: petugas,
               store: store,
+              pembayaranStore: pembayaranStore,
             ),
           ),
           (_) => false,
@@ -159,10 +170,12 @@ class _MainShell extends StatefulWidget {
   const _MainShell({
     required this.petugas,
     required this.store,
+    required this.pembayaranStore,
   });
 
   final _Petugas petugas;
   final PendaftaranStore store;
+  final PembayaranStore pembayaranStore;
 
   @override
   State<_MainShell> createState() => _MainShellState();
@@ -171,6 +184,8 @@ class _MainShell extends StatefulWidget {
 class _MainShellState extends State<_MainShell> {
   int _index = 0;
   PendaftaranStatusFilter _pendaftaranStatus = PendaftaranStatusFilter.semua;
+  String? _pembayaranStatus;
+  int _pembayaranNavSeq = 0;
 
   void _navigateToPendaftaran(PendaftaranStatusFilter status) {
     setState(() {
@@ -179,12 +194,47 @@ class _MainShellState extends State<_MainShell> {
     });
   }
 
+  void _navigateToPembayaran(String status) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    setState(() {
+      _pembayaranStatus = status;
+      _pembayaranNavSeq += 1;
+      _index = 1;
+    });
+  }
+
+  void _openFastVerifyPembayaran() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => KartuTagihanScreen(
+          initialQueue: widget.pembayaranStore.items,
+          onTagihanChanged: widget.pembayaranStore.saveVerifikasi,
+          onKembaliDashboard: () {
+            Navigator.of(context).pop();
+            setState(() => _index = 0);
+          },
+          onLihatPendaftaran: () {
+            Navigator.of(context).pop();
+            setState(() {
+              _pembayaranStatus = null;
+              _pembayaranNavSeq += 1;
+              _index = 1;
+            });
+          },
+        ),
+      ),
+    );
+  }
+
   void _openPendaftar(PendaftaranItem item) {
     final Widget page = widget.petugas.isKeuangan
         ? DetailPembayaranScreen(
-            tagihan: item.status == PendaftaranStatusFilter.valid
-                ? TagihanPembayaran.dummyVk1
-                : TagihanPembayaran.dummyVk5,
+            tagihan: widget.pembayaranStore.getDetail(
+              item.status == PendaftaranStatusFilter.valid
+                  ? TagihanPembayaran.dummyVk1
+                  : TagihanPembayaran.dummyVk5,
+            ),
+            onTagihanChanged: widget.pembayaranStore.saveVerifikasi,
           )
         : VerifikasiBerkasScreen(
             pendaftar: widget.store.getDetail(item),
@@ -199,6 +249,7 @@ class _MainShellState extends State<_MainShell> {
       MaterialPageRoute(
         builder: (_) => _LoginPage(
           store: widget.store,
+          pembayaranStore: widget.pembayaranStore,
           afterLogout: true,
         ),
       ),
@@ -210,9 +261,10 @@ class _MainShellState extends State<_MainShell> {
   Widget build(BuildContext context) {
     final petugas = widget.petugas;
     return ListenableBuilder(
-      listenable: widget.store,
+      listenable: Listenable.merge([widget.store, widget.pembayaranStore]),
       builder: (context, _) {
         final pendaftarList = widget.store.items;
+        final pembayaranList = widget.pembayaranStore.items;
         return Scaffold(
           body: IndexedStack(
             index: _index,
@@ -223,18 +275,23 @@ class _MainShellState extends State<_MainShell> {
                     petugas.isKeuangan ? petugas.peran : 'Admin SILAU',
                 isKeuangan: petugas.isKeuangan,
                 items: pendaftarList,
+                pembayaranItems: pembayaranList,
+                onTagihanChanged: widget.pembayaranStore.saveVerifikasi,
                 onOpenDaftar: () =>
                     _navigateToPendaftaran(PendaftaranStatusFilter.semua),
                 onNavigateToPendaftaran: _navigateToPendaftaran,
+                onNavigateToPembayaran: _navigateToPembayaran,
+                onOpenFastVerify:
+                    petugas.isKeuangan ? _openFastVerifyPembayaran : null,
               ),
               petugas.isKeuangan
                   ? AntreanPembayaranScreen(
+                      key: ValueKey('$_pembayaranStatus#$_pembayaranNavSeq'),
+                      items: pembayaranList,
+                      initialStatus: _pembayaranStatus,
                       showBottomNav: false,
-                      onFastVerify: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const KartuTagihanScreen(),
-                        ),
-                      ),
+                      onTagihanChanged: widget.pembayaranStore.saveVerifikasi,
+                      onFastVerify: _openFastVerifyPembayaran,
                     )
                   : PendaftaranScreen(
                       key: ValueKey(_pendaftaranStatus),
@@ -254,12 +311,19 @@ class _MainShellState extends State<_MainShell> {
           ),
           bottomNavigationBar: AppBottomNav(
             currentIndex: _index,
-            onTap: (i) => setState(() {
+            onTap: (i) {
               if (i == 1) {
-                _pendaftaranStatus = PendaftaranStatusFilter.semua;
+                ScaffoldMessenger.of(context).hideCurrentSnackBar();
               }
-              _index = i;
-            }),
+              setState(() {
+                if (i == 1) {
+                  _pendaftaranStatus = PendaftaranStatusFilter.semua;
+                  _pembayaranStatus = null;
+                  _pembayaranNavSeq += 1;
+                }
+                _index = i;
+              });
+            },
           ),
         );
       },

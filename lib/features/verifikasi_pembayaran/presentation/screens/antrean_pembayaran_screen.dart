@@ -23,9 +23,11 @@ class AntreanPembayaranScreen extends StatefulWidget {
     this.initialQuery = '',
     this.initialPeminatan = 'Semua Peminatan',
     this.initialJenis = JenisTagihanFilter.semua,
+    this.initialStatus,
     this.showBottomNav = true,
     this.onFastVerify,
     this.onSelectItem,
+    this.onTagihanChanged,
     this.onBottomNavTap,
   });
 
@@ -42,9 +44,14 @@ class AntreanPembayaranScreen extends StatefulWidget {
   final String initialQuery;
   final String initialPeminatan;
   final JenisTagihanFilter initialJenis;
+
+  /// Filter status persis sesuai teks kartu statistik Dasbor Keuangan
+  /// ("Siap diputuskan", "Menunggu verifikasi", "Lunas", "Menunggu berkas").
+  final String? initialStatus;
   final bool showBottomNav;
   final VoidCallback? onFastVerify;
   final ValueChanged<TagihanPembayaran>? onSelectItem;
+  final ValueChanged<TagihanPembayaran>? onTagihanChanged;
   final ValueChanged<int>? onBottomNavTap;
 
   @override
@@ -57,6 +64,7 @@ class _AntreanPembayaranScreenState extends State<AntreanPembayaranScreen> {
   late List<TagihanPembayaran> _items;
   late String _selectedPeminatan;
   late JenisTagihanFilter _selectedJenis;
+  String? _selectedStatus;
 
   @override
   void initState() {
@@ -65,6 +73,7 @@ class _AntreanPembayaranScreenState extends State<AntreanPembayaranScreen> {
     _items = List<TagihanPembayaran>.from(widget.items);
     _selectedPeminatan = widget.initialPeminatan;
     _selectedJenis = widget.initialJenis;
+    _selectedStatus = widget.initialStatus;
   }
 
   @override
@@ -72,6 +81,9 @@ class _AntreanPembayaranScreenState extends State<AntreanPembayaranScreen> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.items != widget.items) {
       _items = List<TagihanPembayaran>.from(widget.items);
+    }
+    if (oldWidget.initialStatus != widget.initialStatus) {
+      _selectedStatus = widget.initialStatus;
     }
   }
 
@@ -96,7 +108,23 @@ class _AntreanPembayaranScreenState extends State<AntreanPembayaranScreen> {
         JenisTagihanFilter.semester =>
           item.jenisTagihan == JenisTagihan.semester,
       };
-      return matchesQuery && matchesPeminatan && matchesJenis;
+      final statusFilter = _selectedStatus?.trim();
+      final matchesStatus = statusFilter == null || statusFilter.isEmpty
+          ? true
+          : switch (statusFilter) {
+              'Siap diputuskan' =>
+                item.statusPembayaran == StatusPembayaran.menungguVerifikasi &&
+                    item.statusBerkas == StatusBerkasPembayaran.valid,
+              'Menunggu verifikasi' =>
+                item.statusPembayaran == StatusPembayaran.menungguVerifikasi,
+              'Lunas' => item.statusPembayaran == StatusPembayaran.lunas,
+              'Menunggu berkas' =>
+                item.statusPembayaran == StatusPembayaran.menungguVerifikasi &&
+                    item.statusBerkas ==
+                        StatusBerkasPembayaran.menungguVerifikasi,
+              _ => item.statusDaftarLabel == statusFilter,
+            };
+      return matchesQuery && matchesPeminatan && matchesJenis && matchesStatus;
     }).toList();
   }
 
@@ -118,6 +146,7 @@ class _AntreanPembayaranScreenState extends State<AntreanPembayaranScreen> {
       _searchController.clear();
       _selectedPeminatan = 'Semua Peminatan';
       _selectedJenis = JenisTagihanFilter.semua;
+      _selectedStatus = null;
     });
     PvToast.show(context, 'Filter direset', type: PvToastType.info);
   }
@@ -128,7 +157,12 @@ class _AntreanPembayaranScreenState extends State<AntreanPembayaranScreen> {
       return;
     }
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const KartuTagihanScreen()),
+      MaterialPageRoute(
+        builder: (_) => KartuTagihanScreen(
+          initialQueue: _items,
+          onTagihanChanged: _updateTagihan,
+        ),
+      ),
     );
   }
 
@@ -136,10 +170,12 @@ class _AntreanPembayaranScreenState extends State<AntreanPembayaranScreen> {
     final index = _items.indexWhere(
       (item) => item.noPendaftaran == updated.noPendaftaran,
     );
-    if (index == -1) return;
-    setState(() {
-      _items[index] = updated;
-    });
+    if (index != -1) {
+      setState(() {
+        _items[index] = updated;
+      });
+    }
+    widget.onTagihanChanged?.call(updated);
   }
 
   void _openDetail(TagihanPembayaran tagihan) {
@@ -189,9 +225,22 @@ class _AntreanPembayaranScreenState extends State<AntreanPembayaranScreen> {
                   widget.onBottomNavTap!(index);
                   return;
                 }
-                if (index != 1) {
-                  Navigator.of(context).maybePop();
+                if (index == 1) {
+                  if (_selectedStatus != null ||
+                      _selectedPeminatan != 'Semua Peminatan' ||
+                      _selectedJenis != JenisTagihanFilter.semua ||
+                      _searchController.text.isNotEmpty) {
+                    setState(() {
+                      _searchController.clear();
+                      _selectedPeminatan = 'Semua Peminatan';
+                      _selectedJenis = JenisTagihanFilter.semua;
+                      _selectedStatus = null;
+                    });
+                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  }
+                  return;
                 }
+                Navigator.of(context).maybePop();
               },
             )
           : null,

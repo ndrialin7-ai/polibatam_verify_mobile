@@ -6,6 +6,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/pv_app_bar.dart';
 import '../../../../core/widgets/pv_card.dart';
+import '../../../verifikasi_pembayaran/domain/models/tagihan_pembayaran.dart';
+import '../../../verifikasi_pembayaran/state/pembayaran_store.dart';
 
 /// Model data notifikasi verifikator.
 class NotifikasiItem {
@@ -52,6 +54,89 @@ class NotifikasiScreen extends StatelessWidget {
       isUnread: false,
     ),
   ];
+
+  /// Membentuk daftar notifikasi khusus Admin Keuangan yang sinkron dengan
+  /// data mahasiswa, nominal, dan status aktif pada antrean pembayaran.
+  static List<NotifikasiItem> buildKeuanganItems(
+    List<TagihanPembayaran> pembayaranItems,
+  ) {
+    final result = <NotifikasiItem>[];
+
+    final siapList = pembayaranItems
+        .where(
+          (t) =>
+              t.statusPembayaran == StatusPembayaran.menungguVerifikasi &&
+              t.statusBerkas == StatusBerkasPembayaran.valid,
+        )
+        .toList();
+    if (siapList.isNotEmpty) {
+      final firstSiap = siapList.first;
+      result.add(
+        NotifikasiItem(
+          title:
+              'Bukti transfer masuk: ${firstSiap.nama} (${firstSiap.nominalDaftarLabel})',
+          subtitle: '${firstSiap.peminatan} \u00b7 10 menit lalu',
+        ),
+      );
+    }
+
+    final totalMenunggu = pembayaranItems.totalMenungguVerifikasi;
+    final totalSiap = pembayaranItems.totalSiapDiputuskan;
+    result.add(
+      NotifikasiItem(
+        title: totalMenunggu > 0
+            ? '$totalMenunggu pembayaran menunggu verifikasi ($totalSiap siap diputuskan)'
+            : 'Semua antrean tagihan telah diverifikasi',
+        subtitle: 'Antrean Tagihan \u00b7 10:42',
+        isUnread: totalMenunggu > 0,
+      ),
+    );
+
+    final ditolakList = pembayaranItems
+        .where((t) => t.statusPembayaran == StatusPembayaran.ditolak)
+        .toList();
+    for (final item in ditolakList) {
+      result.add(
+        NotifikasiItem(
+          title: 'Pembayaran ditolak: ${item.nama} (${item.nominalDaftarLabel})',
+          subtitle: '${item.peminatan} \u00b7 baru saja',
+        ),
+      );
+    }
+
+    final lunasList = pembayaranItems
+        .where((t) => t.statusPembayaran == StatusPembayaran.lunas)
+        .toList();
+    for (final item in lunasList.take(2)) {
+      result.add(
+        NotifikasiItem(
+          title: 'Pembayaran Lunas: ${item.nama} (${item.nominalDaftarLabel})',
+          subtitle: '${item.peminatan} \u00b7 5 menit lalu',
+        ),
+      );
+    }
+
+    final semesterMenunggu = pembayaranItems
+        .where(
+          (t) =>
+              t.jenisTagihan == JenisTagihan.semester &&
+              t.statusPembayaran == StatusPembayaran.menungguVerifikasi,
+        )
+        .toList();
+    if (semesterMenunggu.isNotEmpty) {
+      final firstSem = semesterMenunggu.first;
+      result.add(
+        NotifikasiItem(
+          title:
+              'Tagihan Semester 2 masuk: ${firstSem.nama} (${firstSem.nominalDaftarLabel})',
+          subtitle: '${firstSem.peminatan} \u00b7 kemarin',
+          isUnread: false,
+        ),
+      );
+    }
+
+    return result;
+  }
 
   @override
   Widget build(BuildContext context) {
