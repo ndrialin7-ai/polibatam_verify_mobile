@@ -5,7 +5,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/pv_card.dart';
 
-/// R1 · Baris menu akun pada layar Profil dengan ikon panah kanan.
+/// R1 · Baris informasi/menu akun pada layar Profil (ikon panah kanan hanya
+/// tampil bila baris bersifat interaktif / [onTap] disediakan).
 class ProfilMenuTile extends StatelessWidget {
   const ProfilMenuTile({
     super.key,

@@ -92,9 +92,9 @@ class _ReadOnlyProfileField extends StatelessWidget {
             vertical: AppSpacing.space12,
           ),
           decoration: BoxDecoration(
-            color: AppColors.surfaceSubtle,
+            color: AppColors.disabledFill,
             borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
-            border: Border.all(color: AppColors.divider, width: 1),
+            border: Border.all(color: AppColors.borderStrong, width: 1),
           ),
           alignment: Alignment.centerLeft,
           child: Text(

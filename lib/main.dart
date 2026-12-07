@@ -65,11 +65,15 @@ class _Petugas {
     required this.nama,
     required this.email,
     required this.peran,
+    required this.peranLengkap,
+    required this.unit,
   });
 
   final String nama;
   final String email;
   final String peran;
+  final String peranLengkap;
+  final String unit;
 
   bool get isKeuangan => peran == 'Admin Keuangan';
 
@@ -77,8 +81,20 @@ class _Petugas {
   factory _Petugas.fromEmail(String email) {
     final keuangan = email.startsWith('budi') || email.contains('keuangan');
     return keuangan
-        ? _Petugas(nama: 'Budi Santoso', email: email, peran: 'Admin Keuangan')
-        : _Petugas(nama: 'Rina Lestari', email: email, peran: 'Admin SILAU');
+        ? _Petugas(
+            nama: 'Budi Santoso',
+            email: email,
+            peran: 'Admin Keuangan',
+            peranLengkap: 'Admin Keuangan Microcredential',
+            unit: 'Bagian Keuangan',
+          )
+        : _Petugas(
+            nama: 'Rina Lestari',
+            email: email,
+            peran: 'Admin SILAU',
+            peranLengkap: 'Admin SILAU Microcredential',
+            unit: 'Pusat Informasi',
+          );
   }
 }
 
@@ -184,12 +200,14 @@ class _MainShell extends StatefulWidget {
 class _MainShellState extends State<_MainShell> {
   int _index = 0;
   PendaftaranStatusFilter _pendaftaranStatus = PendaftaranStatusFilter.semua;
+  int _pendaftaranNavSeq = 0;
   String? _pembayaranStatus;
   int _pembayaranNavSeq = 0;
 
   void _navigateToPendaftaran(PendaftaranStatusFilter status) {
     setState(() {
       _pendaftaranStatus = status;
+      _pendaftaranNavSeq += 1;
       _index = 1;
     });
   }
@@ -294,7 +312,7 @@ class _MainShellState extends State<_MainShell> {
                       onFastVerify: _openFastVerifyPembayaran,
                     )
                   : PendaftaranScreen(
-                      key: ValueKey(_pendaftaranStatus),
+                      key: ValueKey('$_pendaftaranStatus#$_pendaftaranNavSeq'),
                       items: pendaftarList,
                       initialStatus: _pendaftaranStatus,
                       showBottomNav: false,
@@ -302,9 +320,10 @@ class _MainShellState extends State<_MainShell> {
                     ),
               ProfilScreen(
                 nama: petugas.nama,
-                subteks: '${petugas.peran} · ${petugas.email}',
+                subteks: petugas.peranLengkap,
                 akun: petugas.email.split('@').first,
                 peran: petugas.peran,
+                unit: petugas.unit,
                 onLoggedOut: _logout,
               ),
             ],
@@ -318,6 +337,7 @@ class _MainShellState extends State<_MainShell> {
               setState(() {
                 if (i == 1) {
                   _pendaftaranStatus = PendaftaranStatusFilter.semua;
+                  _pendaftaranNavSeq += 1;
                   _pembayaranStatus = null;
                   _pembayaranNavSeq += 1;
                 }

@@ -14,7 +14,7 @@ class ProfilScreen extends StatelessWidget {
   const ProfilScreen({
     super.key,
     this.nama = 'Rina Lestari',
-    this.subteks = 'Admin SILAU \u00b7 rina@polibatam.ac.id',
+    this.subteks = 'Admin SILAU Microcredential',
     this.akun = 'rina.lestari',
     this.peran = 'Admin SILAU',
     this.unit = 'Pusat Informasi',

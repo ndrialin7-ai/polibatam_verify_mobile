@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/pv_app_bar.dart';
-import '../../../../core/widgets/pv_toast.dart';
 import '../../../fast_verify_berkas/fast_verify_berkas.dart';
 import '../../../notifikasi/presentation/screens/notifikasi_screen.dart';
 import '../../../pendaftaran/presentation/screens/pendaftaran_screen.dart';
@@ -51,16 +50,20 @@ class DasborSilauScreen extends StatelessWidget {
 
   void _openPendaftaran(
     BuildContext context,
-    PendaftaranStatusFilter status, {
-    String? fallbackToast,
-  }) {
+    PendaftaranStatusFilter status,
+  ) {
     if (onNavigateToPendaftaran != null) {
       onNavigateToPendaftaran!(status);
       return;
     }
-    if (fallbackToast != null) {
-      PvToast.show(context, fallbackToast, type: PvToastType.info);
-    }
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PendaftaranScreen(
+          items: items,
+          initialStatus: status,
+        ),
+      ),
+    );
   }
 
   @override
@@ -132,6 +135,8 @@ class DasborSilauScreen extends StatelessWidget {
                       value: '$totalPendaftar',
                       label: 'Total Pendaftar',
                       icon: Icons.description_outlined,
+                      actionLabel: 'Buka \u203a',
+                      revealActionOnInteract: true,
                       onTap: () => _openPendaftaran(
                         context,
                         PendaftaranStatusFilter.semua,
@@ -145,8 +150,8 @@ class DasborSilauScreen extends StatelessWidget {
                       label: 'Menunggu Verifikasi',
                       icon: Icons.schedule_rounded,
                       iconColor: AppColors.primary,
-                      highlighted: true,
                       actionLabel: 'Buka \u203a',
+                      revealActionOnInteract: true,
                       onTap: () => _openPendaftaran(
                         context,
                         PendaftaranStatusFilter.diajukanBaru,
@@ -164,11 +169,11 @@ class DasborSilauScreen extends StatelessWidget {
                       label: 'Revisi masuk',
                       icon: Icons.check_rounded,
                       iconColor: AppColors.success,
+                      actionLabel: 'Buka \u203a',
+                      revealActionOnInteract: true,
                       onTap: () => _openPendaftaran(
                         context,
                         PendaftaranStatusFilter.revisiMasuk,
-                        fallbackToast:
-                            '$revisiMasuk berkas revisi masuk siap diperiksa',
                       ),
                     ),
                   ),
@@ -179,11 +184,11 @@ class DasborSilauScreen extends StatelessWidget {
                       label: 'Daftar Tunggu',
                       icon: Icons.close_rounded,
                       iconColor: AppColors.danger,
+                      actionLabel: 'Buka \u203a',
+                      revealActionOnInteract: true,
                       onTap: () => _openPendaftaran(
                         context,
                         PendaftaranStatusFilter.daftarTunggu,
-                        fallbackToast:
-                            '$daftarTunggu pendaftar berada di Daftar Tunggu',
                       ),
                     ),
                   ),
