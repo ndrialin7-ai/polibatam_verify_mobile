@@ -88,12 +88,16 @@ class PvBadge extends StatelessWidget {
             Icon(icon, size: compact ? 12 : 14, color: palette.foreground),
             const SizedBox(width: 4),
           ],
-          Text(
-            label,
-            style: AppTextStyles.caption.copyWith(
-              color: palette.foreground,
-              fontWeight: FontWeight.w600,
-              fontSize: compact ? 11 : 12,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.caption.copyWith(
+                color: palette.foreground,
+                fontWeight: FontWeight.w600,
+                fontSize: compact ? 11 : 12,
+              ),
             ),
           ),
         ],

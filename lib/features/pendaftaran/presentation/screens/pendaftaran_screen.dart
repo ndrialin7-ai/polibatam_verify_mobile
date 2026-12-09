@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/format.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -8,182 +9,112 @@ import '../../../../core/widgets/pv_badge.dart';
 import '../../../../core/widgets/pv_bottom_nav.dart';
 import '../../../../core/widgets/pv_button.dart';
 import '../../../../core/widgets/pv_list_item.dart';
+import '../../../../core/widgets/pv_pemuat.dart';
 import '../../../../core/widgets/pv_search_field.dart';
 import '../../../../core/widgets/pv_toast.dart';
-import '../../../fast_verify_berkas/presentation/screens/fast_verify_screen.dart';
+import '../../../../data/repository_scope.dart';
 
-/// Pilihan status yang tersedia pada filter Pendaftaran.
+/// Filter antrean per peran: Admin SILAU (baru / revisi masuk, HW-25) dan Admin Keuangan (jenis tagihan, HW-28).
 enum PendaftaranStatusFilter {
-  semua('Semua', 'Semua'),
-  diajukanBaru('Menunggu Verifikasi', 'Menunggu Verifikasi'),
-  valid('Diterima', 'Diterima'),
-  perluRevisi('Ditolak', 'Ditolak'),
-  revisiMasuk('Revisi', 'Revisi'),
-  daftarTunggu('Menunggu Kuota', 'Menunggu Kuota');
+  semua('Semua'),
+  diajukanBaru('Baru'),
+  revisiMasuk('Revisi masuk'),
+  formulir('Formulir'),
+  semester('Semester');
 
-  const PendaftaranStatusFilter(this.menuLabel, this.chipLabel);
+  const PendaftaranStatusFilter(this.chipLabel);
 
-  final String menuLabel;
   final String chipLabel;
+  String get menuLabel => chipLabel;
+
+  static List<PendaftaranStatusFilter> untuk(bool isKeuangan) => isKeuangan
+      ? const [semua, formulir, semester]
+      : const [semua, diajukanBaru, revisiMasuk];
 }
 
-/// Variasi kontrol filter yang ditampilkan pada galeri preview Pendaftaran.
-enum PendaftaranPreviewVariant { standard, peminatanFilter }
-
-/// Model data ringkas pendaftar pada daftar pendaftaran.
+/// Baris antrean: pendaftar (SILAU) atau tagihan (Keuangan).
 class PendaftaranItem {
   const PendaftaranItem({
+    required this.kunci,
     required this.nama,
     required this.noPendaftaran,
     required this.peminatan,
-    required this.peminatanDisplay,
     required this.status,
+    required this.label,
+    required this.badgeVariant,
+    this.keterangan,
   });
 
+  /// ID pendaftaran (SILAU) atau kode referensi tagihan (Keuangan).
+  final String kunci;
   final String nama;
   final String noPendaftaran;
   final String peminatan;
-  final String peminatanDisplay;
   final PendaftaranStatusFilter status;
-
-  PvBadgeVariant get badgeVariant {
-    switch (status) {
-      case PendaftaranStatusFilter.diajukanBaru:
-      case PendaftaranStatusFilter.revisiMasuk:
-        return PvBadgeVariant.pending;
-      case PendaftaranStatusFilter.valid:
-        return PvBadgeVariant.approved;
-      case PendaftaranStatusFilter.perluRevisi:
-        return PvBadgeVariant.rejected;
-      case PendaftaranStatusFilter.daftarTunggu:
-      case PendaftaranStatusFilter.semua:
-        return PvBadgeVariant.neutral;
-    }
-  }
+  final String label;
+  final PvBadgeVariant badgeVariant;
+  final String? keterangan;
 }
 
-/// P1, P3–P5 · Halaman Daftar Pendaftaran dengan filter dan Empty State.
+/// HM-09/HM-24 · Antrean verifikasi (urut pengajuan terlama, tanpa Draf) dengan pencarian & filter.
 class PendaftaranScreen extends StatefulWidget {
   const PendaftaranScreen({
     super.key,
-    this.items = defaultItems,
-    this.initialQuery = '',
-    this.initialStatus = PendaftaranStatusFilter.semua,
-    this.initialPeminatan = 'Semua Peminatan',
-    this.previewVariant = PendaftaranPreviewVariant.standard,
+    this.isKeuangan = false,
     this.showBottomNav = true,
     this.onFastVerify,
     this.onSelectItem,
     this.onBottomNavTap,
   });
 
-  final List<PendaftaranItem> items;
-  final String initialQuery;
-  final PendaftaranStatusFilter initialStatus;
-  final String initialPeminatan;
-  final PendaftaranPreviewVariant previewVariant;
+  final bool isKeuangan;
   final bool showBottomNav;
   final VoidCallback? onFastVerify;
   final ValueChanged<PendaftaranItem>? onSelectItem;
   final ValueChanged<int>? onBottomNavTap;
 
-  static const List<String> peminatanOptions = [
-    'Semua Peminatan',
-    'Data Science',
-    'Cyber Security',
-    'Web Development',
-    'UI/UX Design',
-    'Internet of Things',
-  ];
-
-  static const List<PendaftaranItem> defaultItems = [
-    PendaftaranItem(
-      nama: 'Andi Pratama',
-      noPendaftaran: 'PV-2026-000101',
-      peminatan: 'Rekayasa Perangkat Lunak',
-      peminatanDisplay: 'Rekayasa Perangkat Lunak',
-      status: PendaftaranStatusFilter.diajukanBaru,
-    ),
-    PendaftaranItem(
-      nama: 'Bella Safitri',
-      noPendaftaran: 'PV-2026-000114',
-      peminatan: 'Rekayasa Multimedia',
-      peminatanDisplay: 'Rekayasa Multimedia',
-      status: PendaftaranStatusFilter.diajukanBaru,
-    ),
-    PendaftaranItem(
-      nama: 'Chandra Wijaya',
-      noPendaftaran: 'PV-2026-000120',
-      peminatan: 'Akuntansi',
-      peminatanDisplay: 'Akuntansi',
-      status: PendaftaranStatusFilter.valid,
-    ),
-    PendaftaranItem(
-      nama: 'Dewi Anggraini',
-      noPendaftaran: 'PV-2026-000131',
-      peminatan: 'Rekayasa Perangkat Lunak',
-      peminatanDisplay: 'Rekayasa Perangkat Lunak',
-      status: PendaftaranStatusFilter.perluRevisi,
-    ),
-    PendaftaranItem(
-      nama: 'Eko Saputra',
-      noPendaftaran: 'PV-2026-000142',
-      peminatan: 'Administrasi Bisnis',
-      peminatanDisplay: 'Adm. Bisnis',
-      status: PendaftaranStatusFilter.daftarTunggu,
-    ),
-    PendaftaranItem(
-      nama: 'Fadli Nugraha',
-      noPendaftaran: 'PV-2026-000153',
-      peminatan: 'Data Science',
-      peminatanDisplay: 'Data Science',
-      status: PendaftaranStatusFilter.diajukanBaru,
-    ),
-    PendaftaranItem(
-      nama: 'Gita Permata',
-      noPendaftaran: 'PV-2026-000164',
-      peminatan: 'Cyber Security',
-      peminatanDisplay: 'Cyber Security',
-      status: PendaftaranStatusFilter.valid,
-    ),
-    PendaftaranItem(
-      nama: 'Hana Ramadhan',
-      noPendaftaran: 'PV-2026-000175',
-      peminatan: 'Web Development',
-      peminatanDisplay: 'Web Development',
-      status: PendaftaranStatusFilter.perluRevisi,
-    ),
-    PendaftaranItem(
-      nama: 'Irfan Maulana',
-      noPendaftaran: 'PV-2026-000186',
-      peminatan: 'UI/UX Design',
-      peminatanDisplay: 'UI/UX Design',
-      status: PendaftaranStatusFilter.revisiMasuk,
-    ),
-    PendaftaranItem(
-      nama: 'Jihan Prameswari',
-      noPendaftaran: 'PV-2026-000197',
-      peminatan: 'Internet of Things',
-      peminatanDisplay: 'Internet of Things',
-      status: PendaftaranStatusFilter.daftarTunggu,
-    ),
-  ];
-
   @override
-  State<PendaftaranScreen> createState() => _PendaftaranScreenState();
+  State<PendaftaranScreen> createState() => PendaftaranScreenState();
 }
 
-class _PendaftaranScreenState extends State<PendaftaranScreen> {
-  late final TextEditingController _searchController;
-  late PendaftaranStatusFilter _selectedStatus;
-  late String _selectedPeminatan;
+class PendaftaranScreenState extends State<PendaftaranScreen> {
+  static const _semuaPeminatan = 'Semua Peminatan';
+  final _pemuat = GlobalKey<PvPemuatState<List<PendaftaranItem>>>();
+  final _searchController = TextEditingController();
+  PendaftaranStatusFilter _selectedStatus = PendaftaranStatusFilter.semua;
+  String _selectedPeminatan = _semuaPeminatan;
 
-  @override
-  void initState() {
-    super.initState();
-    _searchController = TextEditingController(text: widget.initialQuery);
-    _selectedStatus = widget.initialStatus;
-    _selectedPeminatan = widget.initialPeminatan;
+  Future<void> muatUlang() async => _pemuat.currentState?.muatUlang();
+
+  Future<List<PendaftaranItem>> _muat() async {
+    final repo = RepositoryScope.of(context);
+    if (widget.isKeuangan) {
+      return [
+        for (final t in await repo.antreanPembayaran())
+          PendaftaranItem(
+            kunci: t.kodeReferensi,
+            nama: t.nama,
+            noPendaftaran: t.noPendaftaran,
+            peminatan: t.peminatan,
+            status: t.keperluan.startsWith('Semester') ? PendaftaranStatusFilter.semester : PendaftaranStatusFilter.formulir,
+            label: t.lolosGerbang ? 'Siap diputuskan' : 'Menunggu berkas',
+            badgeVariant: t.lolosGerbang ? PvBadgeVariant.pending : PvBadgeVariant.neutral,
+            keterangan: '${t.keperluan} · ${Format.rupiah(t.nominalTotal)}',
+          ),
+      ];
+    }
+    return [
+      for (final p in await repo.antreanBerkas())
+        PendaftaranItem(
+          kunci: '${p.id}',
+          nama: p.nama,
+          noPendaftaran: p.noPendaftaran,
+          peminatan: p.peminatan,
+          status: p.revisi ? PendaftaranStatusFilter.revisiMasuk : PendaftaranStatusFilter.diajukanBaru,
+          label: p.revisi ? 'Revisi masuk' : 'Diajukan',
+          badgeVariant: PvBadgeVariant.pending,
+        ),
+    ];
   }
 
   @override
@@ -192,20 +123,16 @@ class _PendaftaranScreenState extends State<PendaftaranScreen> {
     super.dispose();
   }
 
-  List<PendaftaranItem> get _filteredItems {
+  List<PendaftaranItem> _saring(List<PendaftaranItem> items) {
     final query = _searchController.text.trim().toLowerCase();
-    return widget.items.where((item) {
-      final matchesQuery =
-          query.isEmpty ||
+    return items.where((item) {
+      final cocokCari = query.isEmpty ||
           item.nama.toLowerCase().contains(query) ||
-          item.noPendaftaran.toLowerCase().contains(query);
-      final matchesStatus =
-          _selectedStatus == PendaftaranStatusFilter.semua ||
-          item.status == _selectedStatus;
-      final matchesPeminatan =
-          _selectedPeminatan == 'Semua Peminatan' ||
-          item.peminatan == _selectedPeminatan;
-      return matchesQuery && matchesStatus && matchesPeminatan;
+          item.noPendaftaran.toLowerCase().contains(query) ||
+          item.kunci.toLowerCase().contains(query);
+      final cocokStatus = _selectedStatus == PendaftaranStatusFilter.semua || item.status == _selectedStatus;
+      final cocokPeminatan = _selectedPeminatan == _semuaPeminatan || item.peminatan == _selectedPeminatan;
+      return cocokCari && cocokStatus && cocokPeminatan;
     }).toList();
   }
 
@@ -213,151 +140,105 @@ class _PendaftaranScreenState extends State<PendaftaranScreen> {
     setState(() {
       _searchController.clear();
       _selectedStatus = PendaftaranStatusFilter.semua;
-      _selectedPeminatan = 'Semua Peminatan';
+      _selectedPeminatan = _semuaPeminatan;
     });
     PvToast.show(context, 'Filter direset', type: PvToastType.info);
   }
 
-  void _applyFilter(VoidCallback change) {
-    setState(change);
-    PvToast.show(
-      context,
-      'Menampilkan ${_filteredItems.length} pendaftar',
-      type: PvToastType.info,
-    );
-  }
-
-  String get _peminatanTriggerLabel => _selectedPeminatan == 'Semua Peminatan'
-      ? 'Peminatan: Semua'
-      : 'Peminatan: $_selectedPeminatan';
-
   @override
   Widget build(BuildContext context) {
-    final filtered = _filteredItems;
-
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: const PvAppBar(title: 'Pendaftaran', showBackButton: false),
+      appBar: PvAppBar(title: widget.isKeuangan ? 'Antrean Pembayaran' : 'Antrean Berkas', showBackButton: false),
       bottomNavigationBar: widget.showBottomNav
           ? PvBottomNav(
               currentIndex: 1,
               items: const [
-                PvBottomNavItem(
-                  label: 'Dashboard',
-                  icon: Icons.home_outlined,
-                  activeIcon: Icons.home_rounded,
-                ),
-                PvBottomNavItem(
-                  label: 'Pendaftaran',
-                  icon: Icons.assignment_outlined,
-                  activeIcon: Icons.assignment_rounded,
-                ),
-                PvBottomNavItem(
-                  label: 'Profil',
-                  icon: Icons.person_outline_rounded,
-                  activeIcon: Icons.person_rounded,
-                ),
+                PvBottomNavItem(label: 'Dashboard', icon: Icons.home_outlined, activeIcon: Icons.home_rounded),
+                PvBottomNavItem(label: 'Antrean', icon: Icons.assignment_outlined, activeIcon: Icons.assignment_rounded),
+                PvBottomNavItem(label: 'Profil', icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded),
               ],
-              onTap: (index) {
-                if (widget.onBottomNavTap != null) {
-                  widget.onBottomNavTap!(index);
-                  return;
-                }
-                if (index != 1) {
-                  Navigator.of(context).maybePop();
-                }
-              },
+              onTap: (index) => widget.onBottomNavTap?.call(index),
             )
           : null,
-      body: Column(
-        children: [
-          Container(
-            color: AppColors.surface,
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.space16,
-              AppSpacing.space12,
-              AppSpacing.space16,
-              AppSpacing.space12,
-            ),
-            child: Column(
-              children: [
-                PvSearchField(
-                  controller: _searchController,
-                  hintText:
-                      widget.previewVariant ==
-                          PendaftaranPreviewVariant.peminatanFilter
-                      ? 'Cari nama atau pendaftaran'
-                      : 'Cari nama atau no. pendaftaran',
-                  onChanged: (_) => setState(() {}),
-                  onClear: () => setState(() {}),
-                ),
-                const SizedBox(height: AppSpacing.space12),
-                Row(
+      body: PvPemuat<List<PendaftaranItem>>(
+        key: _pemuat,
+        muat: _muat,
+        builder: (context, items, muatUlang) {
+          final filtered = _saring(items);
+          final peminatan = [_semuaPeminatan, ...{for (final i in items) i.peminatan}];
+          return Column(
+            children: [
+              Container(
+                color: AppColors.surface,
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.space16, AppSpacing.space12, AppSpacing.space16, AppSpacing.space12),
+                child: Column(
                   children: [
-                    Expanded(
-                      child: _FilterDropdownButton<PendaftaranStatusFilter>(
-                        label: 'Status: ${_selectedStatus.chipLabel}',
-                        selectedValue: _selectedStatus,
-                        items: PendaftaranStatusFilter.values,
-                        itemLabel: (item) => item.menuLabel,
-                        onSelected: (value) =>
-                            _applyFilter(() => _selectedStatus = value),
-                      ),
+                    PvSearchField(
+                      controller: _searchController,
+                      hintText: widget.isKeuangan ? 'Cari nama, no. pendaftaran, kode' : 'Cari nama atau no. pendaftaran',
+                      onChanged: (_) => setState(() {}),
+                      onClear: () => setState(() {}),
                     ),
-                    const SizedBox(width: AppSpacing.space8),
-                    PvButton(
-                      label: 'Fast Verify',
-                      icon: Icons.bolt_rounded,
-                      variant: PvButtonVariant.primary,
-                      size: PvButtonSize.medium,
-                      onPressed:
-                          widget.onFastVerify ??
-                          () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const FastVerifyScreen(),
-                            ),
+                    const SizedBox(height: AppSpacing.space12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _FilterDropdownButton<PendaftaranStatusFilter>(
+                            label: 'Filter: ${_selectedStatus.chipLabel}',
+                            selectedValue: _selectedStatus,
+                            items: PendaftaranStatusFilter.untuk(widget.isKeuangan),
+                            itemLabel: (item) => item.menuLabel,
+                            onSelected: (value) => setState(() => _selectedStatus = value),
                           ),
+                        ),
+                        const SizedBox(width: AppSpacing.space8),
+                        PvButton(
+                          label: 'Fast Verify',
+                          icon: Icons.bolt_rounded,
+                          variant: PvButtonVariant.primary,
+                          size: PvButtonSize.medium,
+                          onPressed: widget.onFastVerify,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.space8),
+                    _FilterDropdownButton<String>(
+                      label: _selectedPeminatan == _semuaPeminatan ? 'Peminatan: Semua' : 'Peminatan: $_selectedPeminatan',
+                      selectedValue: _selectedPeminatan,
+                      items: peminatan,
+                      itemLabel: (item) => item,
+                      onSelected: (value) => setState(() => _selectedPeminatan = value),
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.space8),
-                _FilterDropdownButton<String>(
-                  label: _peminatanTriggerLabel,
-                  selectedValue: _selectedPeminatan,
-                  items: PendaftaranScreen.peminatanOptions,
-                  itemLabel: (item) => item,
-                  onSelected: (value) =>
-                      _applyFilter(() => _selectedPeminatan = value),
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1, color: AppColors.divider),
-          Expanded(
-            child: filtered.isEmpty
-                ? _PendaftaranEmptyState(onReset: _resetFilters)
-                : ListView.separated(
-                    padding: const EdgeInsets.all(AppSpacing.space16),
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.space8),
-                    itemBuilder: (context, index) {
-                      final item = filtered[index];
-                      return PvListItem(
-                        title: item.nama,
-                        subtitle:
-                            '${item.noPendaftaran} · ${item.peminatanDisplay}',
-                        badge: PvBadge(
-                          label: item.status.chipLabel,
-                          variant: item.badgeVariant,
-                          compact: true,
+              ),
+              const Divider(height: 1, color: AppColors.divider),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: muatUlang,
+                  child: filtered.isEmpty
+                      ? ListView(children: [_PendaftaranEmptyState(onReset: _resetFilters, kosong: items.isEmpty)])
+                      : ListView.separated(
+                          padding: const EdgeInsets.all(AppSpacing.space16),
+                          itemCount: filtered.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.space8),
+                          itemBuilder: (context, index) {
+                            final item = filtered[index];
+                            return PvListItem(
+                              title: item.nama,
+                              subtitle: '${item.noPendaftaran} · ${item.keterangan ?? item.peminatan}',
+                              badge: PvBadge(label: item.label, variant: item.badgeVariant, compact: true),
+                              onTap: () => widget.onSelectItem?.call(item),
+                            );
+                          },
                         ),
-                        onTap: () => widget.onSelectItem?.call(item),
-                      );
-                    },
-                  ),
-          ),
-        ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -463,9 +344,12 @@ class _FilterDropdownButton<T> extends StatelessWidget {
 }
 
 class _PendaftaranEmptyState extends StatelessWidget {
-  const _PendaftaranEmptyState({required this.onReset});
+  const _PendaftaranEmptyState({required this.onReset, this.kosong = false});
 
   final VoidCallback onReset;
+
+  /// HM-37: antrean memang kosong (bukan karena filter).
+  final bool kosong;
 
   @override
   Widget build(BuildContext context) {
@@ -492,25 +376,27 @@ class _PendaftaranEmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.space16),
-            const Text(
-              'Tidak ada pendaftar ditemukan',
+            Text(
+              kosong ? 'Antrean kosong' : 'Tidak ada data ditemukan',
               style: AppTextStyles.title,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.space4),
-            const Text(
-              'Coba kata kunci atau filter lain',
+            Text(
+              kosong ? 'Semua sudah diputuskan. Tarik ke bawah untuk memuat ulang.' : 'Coba kata kunci atau filter lain',
               style: AppTextStyles.bodyMuted,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: AppSpacing.space16),
-            PvButton(
-              label: 'Hapus Pencarian & Filter',
-              variant: PvButtonVariant.secondary,
-              size: PvButtonSize.medium,
-              isFullWidth: true,
-              onPressed: onReset,
-            ),
+            if (!kosong) ...[
+              const SizedBox(height: AppSpacing.space16),
+              PvButton(
+                label: 'Hapus Pencarian & Filter',
+                variant: PvButtonVariant.secondary,
+                size: PvButtonSize.medium,
+                isFullWidth: true,
+                onPressed: onReset,
+              ),
+            ],
           ],
         ),
       ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/format.dart';
 import '../../domain/models/pendaftar.dart';
 
 /// Bagian Riwayat Keputusan pada halaman Verifikasi Berkas.
@@ -17,12 +18,7 @@ class VerifikasiRiwayatSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSelesai = pendaftar.statusBerkas != StatusBerkas.diajukan;
-    final defaultWaktu = pendaftar.statusBerkas == StatusBerkas.perluRevisi
-        ? 'Rina Lestari \u00b7 18 Nov 2026 10:42'
-        : 'Disetujui \u00b7 19 Nov 2026 10:42';
-    final defaultDeskripsi = pendaftar.statusBerkas == StatusBerkas.perluRevisi
-        ? 'Berkas Perlu Revisi'
-        : 'Berkas Valid (${pendaftar.jumlahDokumenValid}/${pendaftar.dokumen.length} dokumen) \u00b7 Masuk Kuota';
+    final diajukan = pendaftar.diajukanPada == null ? '' : 'Diajukan ${Format.waktu(pendaftar.diajukanPada!)}';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,13 +42,10 @@ class VerifikasiRiwayatSection extends StatelessWidget {
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          pendaftar.riwayatWaktu ?? defaultWaktu,
-                          style: AppTextStyles.caption,
-                        ),
+                        Text(diajukan, style: AppTextStyles.caption),
                         const SizedBox(height: AppSpacing.space4),
                         Text(
-                          pendaftar.riwayatDeskripsi ?? defaultDeskripsi,
+                          'Status berkas: ${pendaftar.statusBerkas.label} · ${pendaftar.jumlahDokumenValid}/${pendaftar.dokumen.length} dokumen Valid',
                           style: AppTextStyles.caption.copyWith(
                             color: AppColors.textPrimary,
                           ),

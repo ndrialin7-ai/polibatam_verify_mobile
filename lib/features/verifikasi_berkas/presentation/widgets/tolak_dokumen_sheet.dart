@@ -4,43 +4,44 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/pv_button.dart';
+import '../../domain/models/pendaftar.dart';
 
 /// Hasil input penolakan dokumen dari [TolakDokumenSheet].
 class TolakDokumenResult {
   const TolakDokumenResult({
     required this.alasan,
+    required this.kriteriaTerpenuhi,
     this.catatan,
   });
 
+  /// Teks kriteria yang TIDAK terpenuhi (alasan penolakan).
   final List<String> alasan;
+
+  /// ID kriteria yang terpenuhi, dikirim ke API (`kriteria[]`, A-64).
+  final List<int> kriteriaTerpenuhi;
   final String? catatan;
 }
 
-/// T1 & T2 · Bottom sheet penolakan dokumen yang reusable beserta validasi alasan wajib.
+/// T1 & T2 · Bottom sheet penolakan dokumen: pilih kriteria checklist yang tidak terpenuhi
+/// dan/atau isi catatan (A-64, BR-74).
 class TolakDokumenSheet extends StatefulWidget {
   const TolakDokumenSheet({
     super.key,
     required this.jenisDokumen,
-    this.daftarAlasan,
+    required this.kriteria,
     this.initialAlasan = const [],
     this.initialCatatan,
   });
 
   final String jenisDokumen;
-  final List<String>? daftarAlasan;
+  final List<Kriteria> kriteria;
   final List<String> initialAlasan;
   final String? initialCatatan;
-
-  static List<String> defaultAlasanFor(String jenisDokumen) => [
-        'Scan buram / tidak terbaca',
-        'Bukan dokumen $jenisDokumen',
-        'NIK/nama tidak sesuai formulir',
-      ];
 
   static Future<TolakDokumenResult?> show(
     BuildContext context, {
     required String jenisDokumen,
-    List<String>? daftarAlasan,
+    required List<Kriteria> kriteria,
     List<String> initialAlasan = const [],
     String? initialCatatan,
   }) {
@@ -55,7 +56,7 @@ class TolakDokumenSheet extends StatefulWidget {
       ),
       builder: (_) => TolakDokumenSheet(
         jenisDokumen: jenisDokumen,
-        daftarAlasan: daftarAlasan,
+        kriteria: kriteria,
         initialAlasan: initialAlasan,
         initialCatatan: initialCatatan,
       ),
@@ -71,9 +72,7 @@ class _TolakDokumenSheetState extends State<TolakDokumenSheet> {
   late final Set<String> _selectedAlasan;
   bool _showValidationError = false;
 
-  List<String> get _kriteria =>
-      widget.daftarAlasan ??
-      TolakDokumenSheet.defaultAlasanFor(widget.jenisDokumen);
+  List<String> get _kriteria => [for (final k in widget.kriteria) k.teks];
 
   @override
   void initState() {
@@ -102,14 +101,18 @@ class _TolakDokumenSheetState extends State<TolakDokumenSheet> {
   }
 
   void _submit() {
-    if (_selectedAlasan.isEmpty) {
+    final catatan = _catatanController.text.trim();
+    if (_selectedAlasan.isEmpty && catatan.isEmpty) {
       setState(() => _showValidationError = true);
       return;
     }
-    final catatan = _catatanController.text.trim();
     Navigator.of(context).pop(
       TolakDokumenResult(
         alasan: _selectedAlasan.toList(),
+        kriteriaTerpenuhi: [
+          for (final k in widget.kriteria)
+            if (!_selectedAlasan.contains(k.teks)) k.id,
+        ],
         catatan: catatan.isEmpty ? null : catatan,
       ),
     );
@@ -148,7 +151,7 @@ class _TolakDokumenSheetState extends State<TolakDokumenSheet> {
             ),
             const SizedBox(height: AppSpacing.space16),
             Text(
-              'Alasan (kriteria ${widget.jenisDokumen}) *',
+              'Kriteria ${widget.jenisDokumen} yang tidak terpenuhi',
               style: AppTextStyles.label,
             ),
             const SizedBox(height: AppSpacing.space8),
@@ -173,7 +176,7 @@ class _TolakDokumenSheetState extends State<TolakDokumenSheet> {
                   border: Border.all(color: AppColors.dangerBorder, width: 1),
                 ),
                 child: Text(
-                  'Pilih minimal satu alasan dari kriteria',
+                  'Pilih minimal satu kriteria yang tidak terpenuhi atau isi catatan',
                   style: AppTextStyles.caption.copyWith(
                     color: AppColors.danger,
                     fontWeight: FontWeight.w500,
@@ -186,6 +189,9 @@ class _TolakDokumenSheetState extends State<TolakDokumenSheet> {
             const SizedBox(height: AppSpacing.space8),
             TextField(
               controller: _catatanController,
+              onChanged: (_) {
+                if (_showValidationError) setState(() => _showValidationError = false);
+              },
               maxLines: 3,
               minLines: 3,
               style: AppTextStyles.bodySmall,

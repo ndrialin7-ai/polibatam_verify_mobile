@@ -9,24 +9,26 @@ import '../../../../core/widgets/pv_button.dart';
 class TolakPembayaranResult {
   const TolakPembayaranResult({
     required this.alasan,
+    required this.labelAlasan,
     this.catatan,
   });
 
+  /// Kunci alasan baku untuk API (`alasan[]`, BR-38).
   final List<String> alasan;
+
+  /// Label alasan untuk ditampilkan di konfirmasi.
+  final List<String> labelAlasan;
   final String? catatan;
 }
 
 /// Bottom sheet Tolak Pembayaran beserta validasi alasan wajib.
 class TolakPembayaranSheet extends StatefulWidget {
-  const TolakPembayaranSheet({super.key});
+  const TolakPembayaranSheet({super.key, required this.alasanBaku});
 
-  static const List<String> defaultAlasan = [
-    'Bukti transfer tidak terbaca',
-    'Nominal tidak sesuai',
-    'Data pengirim/rekening tidak sesuai',
-  ];
+  /// Alasan baku dari server: kunci → label.
+  final Map<String, String> alasanBaku;
 
-  static Future<TolakPembayaranResult?> show(BuildContext context) {
+  static Future<TolakPembayaranResult?> show(BuildContext context, {required Map<String, String> alasanBaku}) {
     return showModalBottomSheet<TolakPembayaranResult>(
       context: context,
       isScrollControlled: true,
@@ -36,7 +38,7 @@ class TolakPembayaranSheet extends StatefulWidget {
           top: Radius.circular(AppSpacing.radiusBottomSheet),
         ),
       ),
-      builder: (_) => const TolakPembayaranSheet(),
+      builder: (_) => TolakPembayaranSheet(alasanBaku: alasanBaku),
     );
   }
 
@@ -77,6 +79,7 @@ class _TolakPembayaranSheetState extends State<TolakPembayaranSheet> {
     Navigator.of(context).pop(
       TolakPembayaranResult(
         alasan: _selectedAlasan.toList(),
+        labelAlasan: [for (final k in _selectedAlasan) widget.alasanBaku[k] ?? k],
         catatan: catatan.isEmpty ? null : catatan,
       ),
     );
@@ -113,9 +116,9 @@ class _TolakPembayaranSheetState extends State<TolakPembayaranSheet> {
             const SizedBox(height: AppSpacing.space16),
             const Text('Alasan Penolakan *', style: AppTextStyles.label),
             const SizedBox(height: AppSpacing.space8),
-            for (final alasan in TolakPembayaranSheet.defaultAlasan)
+            for (final alasan in widget.alasanBaku.keys)
               _PembayaranAlasanTile(
-                label: alasan,
+                label: widget.alasanBaku[alasan]!,
                 checked: _selectedAlasan.contains(alasan),
                 hasError: _showValidationError,
                 onTap: () => _toggleAlasan(alasan),

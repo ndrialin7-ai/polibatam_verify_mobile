@@ -28,10 +28,10 @@ class KonfirmasiLunasDialog extends StatelessWidget {
   }
 
   String _buildMessage() {
-    if (tagihan.isSemester2) {
-      return 'Tandai Lunas tagihan Semester 2 ${tagihan.nama} (${tagihan.nominalFormatted})? Status semester diperbarui menjadi aktif.';
+    if (tagihan.isSemester) {
+      return 'Tandai Lunas tagihan ${tagihan.keperluan} ${tagihan.nama} (${tagihan.nominalFormatted})? Status semester peserta diperbarui.';
     }
-    return 'Tandai Lunas tagihan formulir ${tagihan.nama} (${tagihan.nominalFormatted})? NPD ${tagihan.npdKandidat} terbit dan tagihan Semester 1 diterbitkan.';
+    return 'Tandai Lunas tagihan formulir ${tagihan.nama} (${tagihan.nominalFormatted})? NPD terbit dan tagihan Semester 1 diterbitkan.';
   }
 
   @override

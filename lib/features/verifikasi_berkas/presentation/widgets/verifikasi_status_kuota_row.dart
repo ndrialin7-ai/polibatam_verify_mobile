@@ -6,7 +6,7 @@ import '../../../../core/widgets/pv_badge.dart';
 import '../../../../core/widgets/pv_card.dart';
 import '../../domain/models/pendaftar.dart';
 
-/// Baris 2 kartu ringkas: status berkas dan kuota peminatan.
+/// Baris 2 kartu ringkas: status berkas dan kuota minimum peminatan (K-42).
 class VerifikasiStatusKuotaRow extends StatelessWidget {
   const VerifikasiStatusKuotaRow({
     super.key,
@@ -18,17 +18,14 @@ class VerifikasiStatusKuotaRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final berkasVariant = switch (pendaftar.statusBerkas) {
-      StatusBerkas.valid => PvBadgeVariant.approved,
+      StatusBerkas.masukKuota => PvBadgeVariant.approved,
       StatusBerkas.perluRevisi => PvBadgeVariant.rejected,
       StatusBerkas.diajukan => PvBadgeVariant.pending,
+      StatusBerkas.lainnya => PvBadgeVariant.neutral,
     };
 
-    final kuotaVariant = switch (pendaftar.statusKuota) {
-      StatusKuota.tersedia => PvBadgeVariant.pending,
-      StatusKuota.masuk => PvBadgeVariant.pending,
-      StatusKuota.belumDitempatkan => PvBadgeVariant.pending,
-      StatusKuota.daftarTunggu => PvBadgeVariant.neutral,
-    };
+    // K-42: tanpa kuota maksimum; tampilkan NPD Terbit terhadap kuota minimum (BR-75).
+    final minimumTercapai = pendaftar.npdTerbit >= pendaftar.kuotaMinimum;
 
     return Row(
       children: [
@@ -56,11 +53,11 @@ class VerifikasiStatusKuotaRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Kuota peminatan', style: AppTextStyles.caption),
+                const Text('NPD terbit / kuota min.', style: AppTextStyles.caption),
                 const SizedBox(height: AppSpacing.space8),
                 PvBadge(
-                  label: pendaftar.kuotaLabel,
-                  variant: kuotaVariant,
+                  label: '${pendaftar.npdTerbit} / ${pendaftar.kuotaMinimum}',
+                  variant: minimumTercapai ? PvBadgeVariant.approved : PvBadgeVariant.pending,
                   compact: true,
                 ),
               ],

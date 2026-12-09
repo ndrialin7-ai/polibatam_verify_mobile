@@ -6,19 +6,21 @@ import '../../../../core/widgets/pv_app_bar.dart';
 import '../../../../core/widgets/pv_badge.dart';
 import '../../../../core/widgets/pv_card.dart';
 import '../../../../core/widgets/pv_toast.dart';
+import '../../../../data/repository.dart';
+import '../../../../data/repository_scope.dart';
+import '../../../../system/widgets/tanpa_koneksi_screen.dart';
 import '../../../fast_verify_berkas/fast_verify_berkas.dart';
 import '../../../verifikasi_pembayaran/verifikasi_pembayaran.dart';
 
-/// HM-29 · Fast Verify Pembayaran: periksa antrean tagihan satu per satu.
+/// HM-29 · Fast Verify Pembayaran: antrean tagihan yang lolos gerbang ganda (`siap=1`, BR-74),
+/// satu kartu per tagihan; keputusan langsung dikirim ke API.
 class KartuTagihanScreen extends StatefulWidget {
   const KartuTagihanScreen({
     super.key,
-    this.initialQueue,
     this.onKembaliDashboard,
     this.onLihatPendaftaran,
   });
 
-  final List<TagihanPembayaran>? initialQueue;
   final VoidCallback? onKembaliDashboard;
   final VoidCallback? onLihatPendaftaran;
 
@@ -27,7 +29,11 @@ class KartuTagihanScreen extends StatefulWidget {
 }
 
 class _KartuTagihanScreenState extends State<KartuTagihanScreen> {
-  late final List<TagihanPembayaran> _queue;
+  late PvRepository _repo;
+  List<String>? _queue;
+  TagihanPembayaran? _tagihan;
+  Object? _galat;
+  bool _dimuat = false;
   int _index = 0;
   int _lunas = 0;
   int _ditolak = 0;
@@ -35,59 +41,96 @@ class _KartuTagihanScreenState extends State<KartuTagihanScreen> {
   bool _busy = false;
 
   @override
-  void initState() {
-    super.initState();
-    _queue = (widget.initialQueue ?? TagihanPembayaran.defaultList)
-        .where((t) => t.statusPembayaran == StatusPembayaran.menungguVerifikasi)
-        .toList();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _repo = RepositoryScope.of(context);
+    if (!_dimuat) {
+      _dimuat = true;
+      _muatAntrean();
+    }
   }
 
-  TagihanPembayaran get _current => _queue[_index];
-  bool get _selesai => _index >= _queue.length;
+  bool get _selesai => _queue != null && _index >= _queue!.length;
 
-  void _next() => setState(() => _index += 1);
+  Future<void> _muatAntrean() async {
+    if (_galat != null) setState(() => _galat = null);
+    try {
+      final items = await _repo.antreanPembayaran(siap: true);
+      if (!mounted) return;
+      setState(() => _queue = [for (final i in items) i.kodeReferensi]);
+      if (items.isNotEmpty) await _muatTagihan();
+    } catch (e) {
+      if (mounted) setState(() => _galat = e);
+    }
+  }
 
-  void _handleLunas() {
-    if (_busy || _selesai) return;
-    final tagihan = _current;
-    // BR-39 gerbang ganda: Lunas hanya boleh jika berkas sudah Valid.
+  Future<void> _muatTagihan() async {
+    if (_galat != null) setState(() => _galat = null);
+    try {
+      final t = await _repo.detailTagihan(_queue![_index]);
+      if (!mounted) return;
+      setState(() => _tagihan = t);
+      if (t.statusPembayaran != StatusPembayaran.menungguVerifikasi) {
+        _dilewati += 1; // sudah diputuskan pihak lain
+        await _next();
+      }
+    } catch (e) {
+      if (mounted) setState(() => _galat = e);
+    }
+  }
+
+  Future<void> _next() async {
+    setState(() {
+      _index += 1;
+      _tagihan = null;
+    });
+    if (!_selesai) await _muatTagihan();
+  }
+
+  Future<void> _putuskan(Future<void> Function() aksi, String pesan, {required bool lunas}) async {
+    setState(() => _busy = true);
+    try {
+      await aksi();
+      if (!mounted) return;
+      lunas ? _lunas++ : _ditolak++;
+      PvToast.show(context, pesan, type: lunas ? PvToastType.success : PvToastType.error);
+      await _next();
+    } catch (e) {
+      if (mounted) await tanganiGalat(context, e, muatUlang: _muatTagihan);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _handleLunas() async {
+    final tagihan = _tagihan;
+    if (_busy || tagihan == null) return;
+    // BR-39 gerbang ganda: Lunas hanya boleh jika berkas sudah Masuk Kuota.
     if (tagihan.statusBerkas != StatusBerkasPembayaran.valid) {
       _dilewati += 1;
-      PvToast.show(
-        context,
-        '${tagihan.nama} dilewati · berkas belum Valid',
-        type: PvToastType.error,
-      );
-      _next();
+      PvToast.show(context, '${tagihan.nama} dilewati · ${tagihan.pesanGerbang ?? 'gerbang ganda belum terpenuhi'}',
+          type: PvToastType.error);
+      await _next();
       return;
     }
-    _lunas += 1;
-    PvToast.show(context, '${tagihan.nama} · ${tagihan.keperluan} Lunas');
-    _next();
+    await _putuskan(() => _repo.tandaiLunas(tagihan), '${tagihan.nama} · ${tagihan.keperluan} Lunas', lunas: true);
   }
 
   Future<void> _handleTolak() async {
-    if (_busy || _selesai) return;
-    setState(() => _busy = true);
-    final tagihan = _current;
-    final result = await TolakPembayaranSheet.show(context);
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (result == null) return;
-    _ditolak += 1;
-    PvToast.show(
-      context,
+    final tagihan = _tagihan;
+    if (_busy || tagihan == null) return;
+    final result = await TolakPembayaranSheet.show(context, alasanBaku: tagihan.alasanBaku);
+    if (!mounted || result == null) return;
+    await _putuskan(
+      () => _repo.tolakPembayaran(tagihan, alasan: result.alasan, catatan: result.catatan),
       '${tagihan.nama} · pembayaran ditolak',
-      type: PvToastType.error,
+      lunas: false,
     );
-    _next();
   }
 
   void _openBukti() {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => ZoomBuktiTransferScreen(tagihan: _current),
-      ),
+      MaterialPageRoute(builder: (_) => ZoomBuktiTransferScreen(tagihan: _tagihan!)),
     );
   }
 
@@ -104,7 +147,19 @@ class _KartuTagihanScreenState extends State<KartuTagihanScreen> {
       );
     }
 
-    final tagihan = _current;
+    if (_galat != null) {
+      return Scaffold(
+        appBar: const PvAppBar(title: 'Fast Verify Pembayaran'),
+        body: TanpaKoneksiScreen(onRetry: _queue == null ? _muatAntrean : _muatTagihan),
+      );
+    }
+    final tagihan = _tagihan;
+    if (_queue == null || tagihan == null) {
+      return const Scaffold(
+        appBar: PvAppBar(title: 'Fast Verify Pembayaran'),
+        body: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+      );
+    }
     final berkasValid = tagihan.statusBerkas == StatusBerkasPembayaran.valid;
 
     return Scaffold(
@@ -119,7 +174,7 @@ class _KartuTagihanScreenState extends State<KartuTagihanScreen> {
             children: [
               FastVerifyProgressBar(
                 currentNumber: _index + 1,
-                totalCount: _queue.length,
+                totalCount: _queue!.length,
                 categoryLabel: 'Pembayaran',
               ),
               const SizedBox(height: AppSpacing.space16),
@@ -157,9 +212,7 @@ class _KartuTagihanScreenState extends State<KartuTagihanScreen> {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: PvBadge(
-                          label: berkasValid
-                              ? 'Berkas Valid'
-                              : 'Berkas belum Valid',
+                          label: berkasValid ? 'Masuk Kuota' : 'Belum lolos gerbang ganda',
                           variant: berkasValid
                               ? PvBadgeVariant.approved
                               : PvBadgeVariant.rejected,
@@ -169,10 +222,11 @@ class _KartuTagihanScreenState extends State<KartuTagihanScreen> {
                       const SizedBox(height: AppSpacing.space12),
                       DataTagihanSection(tagihan: tagihan),
                       const SizedBox(height: AppSpacing.space12),
-                      BuktiTransferSection(
-                        nominalLabel: tagihan.nominalThumbnail,
-                        onTap: _openBukti,
-                      ),
+                      if (tagihan.buktiId != null)
+                        BuktiTransferSection(
+                          nominalLabel: tagihan.nominalThumbnail,
+                          onTap: _openBukti,
+                        ),
                     ],
                   ),
                 ),

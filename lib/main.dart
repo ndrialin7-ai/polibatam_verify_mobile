@@ -1,163 +1,215 @@
 import 'package:flutter/material.dart';
 
+import 'core/api/api_client.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_bottom_nav.dart';
 import 'core/widgets/pv_toast.dart';
+import 'data/repository.dart';
+import 'data/repository_scope.dart';
 import 'features/auth/presentation/screens/login_error_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/splash_screen.dart';
 import 'features/auth/presentation/screens/two_factor_screen.dart';
 import 'features/dasbor/presentation/screens/dasbor_screen.dart';
+import 'features/fast_verify_berkas/presentation/screens/fast_verify_screen.dart';
 import 'features/fast_verify_pembayaran/presentation/screens/kartu_tagihan_screen.dart';
 import 'features/pendaftaran/presentation/screens/pendaftaran_screen.dart';
 import 'features/profil/presentation/screens/profil_screen.dart';
 import 'features/verifikasi_berkas/verifikasi_berkas.dart';
 import 'features/verifikasi_pembayaran/verifikasi_pembayaran.dart';
 
+final navigatorKey = GlobalKey<NavigatorState>();
+
 void main() {
-  runApp(const MyApp());
+  final PvRepository repository = ApiConfig.useMock
+      ? MockRepository()
+      : ApiRepository(ApiClient(
+          tokenStore: SecureTokenStore(),
+          // 401: token kedaluwarsa/dicabut → kembali ke login (PRD §5.2, HM-34).
+          onUnauthorized: () => navigatorKey.currentState?.pushAndRemoveUntil(
+            MaterialPageRoute(builder: (_) => const HalamanMasuk(sesiBerakhir: true)),
+            (_) => false,
+          ),
+        ));
+  runApp(MyApp(repository: repository));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, required this.repository});
+
+  final PvRepository repository;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Polibatam Verify',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      home: Builder(
-        builder: (context) => SplashScreen(
-          onInitialized: () => Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (_) => const _LoginPage()),
-          ),
+    return RepositoryScope(
+      repository: repository,
+      child: MaterialApp(
+        title: 'Polibatam Verify',
+        navigatorKey: navigatorKey,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        home: Builder(
+          builder: (context) => SplashScreen(onInitialized: () => _setelahSplash(context)),
         ),
       ),
     );
   }
-}
 
-/// Petugas yang sedang masuk; perannya menentukan isi dasbor dan detail.
-class _Petugas {
-  const _Petugas({
-    required this.nama,
-    required this.email,
-    required this.peran,
-  });
-
-  final String nama;
-  final String email;
-  final String peran;
-
-  bool get isKeuangan => peran == 'Admin Keuangan';
-
-  // shortcut: peran ditebak dari email karena belum ada API auth, ganti saat backend tersedia.
-  factory _Petugas.fromEmail(String email) {
-    final keuangan = email.startsWith('budi') || email.contains('keuangan');
-    return keuangan
-        ? _Petugas(nama: 'Budi Santoso', email: email, peran: 'Admin Keuangan')
-        : _Petugas(nama: 'Rina Lestari', email: email, peran: 'Admin Berkas');
+  /// HM-01: token tersimpan masih berlaku → langsung ke dasbor; selain itu → login.
+  Future<void> _setelahSplash(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    Petugas? petugas;
+    try {
+      petugas = await repository.sesiTersimpan();
+    } catch (_) {
+      petugas = null;
+    }
+    navigator.pushReplacement(MaterialPageRoute(
+      builder: (_) => petugas == null ? const HalamanMasuk() : HalamanUtama(petugas: petugas),
+    ));
   }
 }
 
-class _LoginPage extends StatefulWidget {
-  const _LoginPage({this.afterLogout = false});
+/// HM-02/03: login tahap 1 (email + password → challenge_token).
+class HalamanMasuk extends StatefulWidget {
+  const HalamanMasuk({super.key, this.afterLogout = false, this.sesiBerakhir = false});
 
   final bool afterLogout;
+  final bool sesiBerakhir;
 
   @override
-  State<_LoginPage> createState() => _LoginPageState();
+  State<HalamanMasuk> createState() => _HalamanMasukState();
 }
 
-class _LoginPageState extends State<_LoginPage> {
-  bool _hasError = false;
+class _HalamanMasukState extends State<HalamanMasuk> {
+  String? _galat;
+  bool _memuat = false;
 
-  void _submit(String email, String password) {
-    final valid =
-        email.toLowerCase().endsWith('@polibatam.ac.id') && password.length >= 6;
-    if (!valid) {
-      setState(() => _hasError = true);
-      PvToast.show(context, 'Email atau kata sandi salah',
-          type: PvToastType.error);
-      return;
+  @override
+  void initState() {
+    super.initState();
+    if (widget.sesiBerakhir) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) PvToast.show(context, 'Sesi berakhir. Silakan masuk kembali.', type: PvToastType.info);
+      });
     }
-    PvToast.show(context, 'Masukkan kode 2FA untuk melanjutkan',
-        type: PvToastType.info);
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => _TwoFactorPage(petugas: _Petugas.fromEmail(email)),
-      ),
-    );
+  }
+
+  Future<void> _submit(String email, String password) async {
+    final repo = RepositoryScope.of(context);
+    setState(() => _memuat = true);
+    try {
+      final tantangan = await repo.masuk(email.trim(), password, 'Aplikasi Polibatam Verify');
+      if (!mounted) return;
+      setState(() => _galat = null);
+      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => HalamanDuaFaktor(challengeToken: tantangan)));
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      // 403: role selain Admin SILAU & Admin Keuangan (AC-30.2).
+      setState(() => _galat = e.aksesDitolak ? e.message : e.pesanPertama);
+    } finally {
+      if (mounted) setState(() => _memuat = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return _hasError
-        ? LoginErrorScreen(onSubmit: _submit)
-        : LoginScreen(showLogoutBanner: widget.afterLogout, onSubmit: _submit);
+    return _galat != null
+        ? LoginErrorScreen(onSubmit: _submit, errorMessage: _galat!, isLoading: _memuat)
+        : LoginScreen(showLogoutBanner: widget.afterLogout, onSubmit: _submit, isLoading: _memuat);
   }
 }
 
-class _TwoFactorPage extends StatelessWidget {
-  const _TwoFactorPage({required this.petugas});
+/// HM-04: kode TOTP atau recovery code → token Sanctum 12 jam (disimpan di secure storage).
+class HalamanDuaFaktor extends StatefulWidget {
+  const HalamanDuaFaktor({super.key, required this.challengeToken});
 
-  final _Petugas petugas;
+  final String challengeToken;
 
   @override
-  Widget build(BuildContext context) {
-    return TwoFactorScreen(
-      onVerify: (code) {
-        if (code.length != 6) {
-          PvToast.show(context, 'Masukkan 6 digit kode verifikasi',
-              type: PvToastType.error);
-          return;
-        }
-        PvToast.show(context, 'Login berhasil · Selamat datang, ${petugas.nama}');
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => _MainShell(petugas: petugas)),
-          (_) => false,
-        );
-      },
-    );
+  State<HalamanDuaFaktor> createState() => _HalamanDuaFaktorState();
+}
+
+class _HalamanDuaFaktorState extends State<HalamanDuaFaktor> {
+  bool _memuat = false;
+
+  Future<void> _verifikasi(String kode) async {
+    final repo = RepositoryScope.of(context);
+    final navigator = Navigator.of(context);
+    setState(() => _memuat = true);
+    try {
+      final petugas = await repo.verifikasiDuaFaktor(widget.challengeToken, kode.trim());
+      if (!mounted) return;
+      PvToast.show(context, 'Login berhasil · Selamat datang, ${petugas.nama}');
+      navigator.pushAndRemoveUntil(MaterialPageRoute(builder: (_) => HalamanUtama(petugas: petugas)), (_) => false);
+    } on ApiException catch (e) {
+      if (mounted) PvToast.show(context, e.pesanPertama, type: PvToastType.error);
+    } finally {
+      if (mounted) setState(() => _memuat = false);
+    }
   }
-}
-
-class _MainShell extends StatefulWidget {
-  const _MainShell({required this.petugas});
-
-  final _Petugas petugas;
 
   @override
-  State<_MainShell> createState() => _MainShellState();
+  Widget build(BuildContext context) => TwoFactorScreen(onVerify: _verifikasi, isLoading: _memuat);
 }
 
-class _MainShellState extends State<_MainShell> {
+/// Shell utama: Dasbor · Antrean · Profil, isi mengikuti role dari server.
+class HalamanUtama extends StatefulWidget {
+  const HalamanUtama({super.key, required this.petugas});
+
+  final Petugas petugas;
+
+  @override
+  State<HalamanUtama> createState() => _HalamanUtamaState();
+}
+
+class _HalamanUtamaState extends State<HalamanUtama> {
   int _index = 0;
+  final _antreanKey = GlobalKey<PendaftaranScreenState>();
+  final _dasborKey = GlobalKey<DasborScreenState>();
 
-  void _openPendaftar(PendaftaranItem item) {
-    // shortcut: detail memakai data dummy per status sampai API pendaftar tersedia.
-    final Widget page = widget.petugas.isKeuangan
-        ? DetailPembayaranScreen(
-            tagihan: item.status == PendaftaranStatusFilter.valid
-                ? TagihanPembayaran.dummyVk1
-                : TagihanPembayaran.dummyVk5,
-          )
-        : VerifikasiBerkasScreen(
-            pendaftar: switch (item.status) {
-              PendaftaranStatusFilter.valid => Pendaftar.dummyV4,
-              PendaftaranStatusFilter.perluRevisi => Pendaftar.dummyT4,
-              PendaftaranStatusFilter.daftarTunggu => Pendaftar.dummyV5,
-              _ => Pendaftar.dummyV1,
-            },
-          );
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+  Future<void> _segarkan() async {
+    await _antreanKey.currentState?.muatUlang();
+    await _dasborKey.currentState?.muatUlang();
   }
 
-  void _logout() {
+  Future<void> _bukaItem(PendaftaranItem item) async {
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => widget.petugas.isKeuangan
+          ? DetailPembayaranScreen(kodeReferensi: item.kunci)
+          : VerifikasiBerkasScreen(pendaftaranId: int.parse(item.kunci)),
+    ));
+    await _segarkan();
+  }
+
+  Future<void> _bukaFastVerify() async {
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (ctx) => widget.petugas.isKeuangan
+          ? KartuTagihanScreen(
+              onKembaliDashboard: () => Navigator.of(ctx).popUntil((r) => r.isFirst),
+              onLihatPendaftaran: () {
+                Navigator.of(ctx).popUntil((r) => r.isFirst);
+                setState(() => _index = 1);
+              },
+            )
+          : FastVerifyScreen(
+              onKembaliDashboard: () => Navigator.of(ctx).popUntil((r) => r.isFirst),
+              onLihatPendaftaran: () {
+                Navigator.of(ctx).popUntil((r) => r.isFirst);
+                setState(() => _index = 1);
+              },
+            ),
+    ));
+    await _segarkan();
+  }
+
+  Future<void> _keluar() async {
+    final navigator = Navigator.of(context);
+    await RepositoryScope.of(context).keluar();
+    if (!mounted) return;
     PvToast.show(context, 'Anda telah keluar', type: PvToastType.info);
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const _LoginPage(afterLogout: true)),
+    navigator.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const HalamanMasuk(afterLogout: true)),
       (_) => false,
     );
   }
@@ -170,28 +222,26 @@ class _MainShellState extends State<_MainShell> {
         index: _index,
         children: [
           DasborScreen(
+            key: _dasborKey,
             namaPetugas: petugas.nama,
-            subjudulPetugas: petugas.peran,
+            subjudulPetugas: petugas.labelRole,
             isKeuangan: petugas.isKeuangan,
             onOpenDaftar: () => setState(() => _index = 1),
+            onOpenFastVerify: _bukaFastVerify,
           ),
           PendaftaranScreen(
+            key: _antreanKey,
+            isKeuangan: petugas.isKeuangan,
             showBottomNav: false,
-            onSelectItem: _openPendaftar,
-            onFastVerify: petugas.isKeuangan
-                ? () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const KartuTagihanScreen(),
-                      ),
-                    )
-                : null,
+            onSelectItem: _bukaItem,
+            onFastVerify: _bukaFastVerify,
           ),
           ProfilScreen(
             nama: petugas.nama,
-            subteks: '${petugas.peran} · ${petugas.email}',
+            subteks: '${petugas.labelRole} · ${petugas.email}',
             akun: petugas.email.split('@').first,
-            peran: petugas.peran,
-            onLoggedOut: _logout,
+            peran: petugas.labelRole,
+            onLoggedOut: _keluar,
           ),
         ],
       ),
