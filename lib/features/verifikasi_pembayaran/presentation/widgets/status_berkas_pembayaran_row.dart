@@ -29,44 +29,49 @@ class StatusBerkasPembayaranRow extends StatelessWidget {
       StatusPembayaran.ditolak => PvBadgeVariant.rejected,
     };
 
-    return Row(
-      children: [
-        Expanded(
-          child: PvCard(
-            padding: const EdgeInsets.all(AppSpacing.space12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Berkas', style: AppTextStyles.caption),
-                const SizedBox(height: AppSpacing.space8),
-                PvBadge(
-                  label: tagihan.statusBerkas.label,
-                  variant: berkasVariant,
-                  compact: true,
-                ),
-              ],
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: PvCard(
+              padding: const EdgeInsets.all(AppSpacing.space12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Berkas', style: AppTextStyles.caption),
+                  const SizedBox(height: AppSpacing.space8),
+                  PvBadge(
+                    label: tagihan.statusBerkas.label,
+                    variant: berkasVariant,
+                    compact: true,
+                    maxLines: 2,
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.space12),
-        Expanded(
-          child: PvCard(
-            padding: const EdgeInsets.all(AppSpacing.space12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Pembayaran', style: AppTextStyles.caption),
-                const SizedBox(height: AppSpacing.space8),
-                PvBadge(
-                  label: tagihan.statusPembayaran.label,
-                  variant: pembayaranVariant,
-                  compact: true,
-                ),
-              ],
+          const SizedBox(width: AppSpacing.space12),
+          Expanded(
+            child: PvCard(
+              padding: const EdgeInsets.all(AppSpacing.space12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Pembayaran', style: AppTextStyles.caption),
+                  const SizedBox(height: AppSpacing.space8),
+                  PvBadge(
+                    label: tagihan.statusPembayaran.label,
+                    variant: pembayaranVariant,
+                    compact: true,
+                    maxLines: 2,
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

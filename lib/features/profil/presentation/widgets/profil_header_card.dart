@@ -5,20 +5,23 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/pv_card.dart';
 
-/// R1 · Kartu header profil dengan avatar lingkaran biru muda, nama, dan subteks.
+/// R1 · Kartu header profil dengan avatar lingkaran biru muda, nama, dan subteks peran.
 class ProfilHeaderCard extends StatelessWidget {
   const ProfilHeaderCard({
     super.key,
     required this.nama,
     required this.subteks,
+    this.onTap,
   });
 
   final String nama;
   final String subteks;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return PvCard(
+      onTap: onTap,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.space20,
         vertical: AppSpacing.space24,

@@ -25,14 +25,20 @@ class RiwayatKeputusanSection extends StatelessWidget {
         const SizedBox(height: AppSpacing.space8),
         if (entries.isEmpty)
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
-                Icons.schedule_rounded,
-                size: 16,
-                color: AppColors.textSecondary,
+              const Padding(
+                padding: EdgeInsets.only(top: 1),
+                child: Icon(
+                  Icons.schedule_rounded,
+                  size: 16,
+                  color: AppColors.textSecondary,
+                ),
               ),
               const SizedBox(width: AppSpacing.space8),
-              Text(emptyText, style: AppTextStyles.caption),
+              Expanded(
+                child: Text(emptyText, style: AppTextStyles.caption),
+              ),
             ],
           )
         else

@@ -14,9 +14,9 @@ class ProfilScreen extends StatelessWidget {
   const ProfilScreen({
     super.key,
     this.nama = 'Rina Lestari',
-    this.subteks = 'Admin Berkas \u00b7 rina@polibatam.ac.id',
+    this.subteks = 'Admin SILAU Microcredential',
     this.akun = 'rina.lestari',
-    this.peran = 'Admin Berkas',
+    this.peran = 'Admin SILAU',
     this.unit = 'Pusat Informasi',
     this.footerNote =
         'Data akun hanya dapat dilihat. Perubahan profil dikelola Super Admin; ubah kata sandi dilakukan melalui aplikasi web.',
@@ -68,18 +68,17 @@ class ProfilScreen extends StatelessWidget {
               ProfilHeaderCard(
                 nama: nama,
                 subteks: subteks,
+                onTap: () => _openDetailAkun(context),
               ),
               const SizedBox(height: AppSpacing.space16),
               const Text('Akun', style: AppTextStyles.label),
               const SizedBox(height: AppSpacing.space8),
-              ProfilMenuTile(
+              const ProfilMenuTile(
                 label: 'Autentikasi 2 langkah (2FA) \u00b7 Aktif',
-                onTap: () => _openDetailAkun(context),
               ),
               const SizedBox(height: AppSpacing.space8),
-              ProfilMenuTile(
+              const ProfilMenuTile(
                 label: 'Sesi berlaku 12 jam sejak login',
-                onTap: () => _openDetailAkun(context),
               ),
               const SizedBox(height: AppSpacing.space20),
               LogoutButton(onLoggedOut: onLoggedOut),

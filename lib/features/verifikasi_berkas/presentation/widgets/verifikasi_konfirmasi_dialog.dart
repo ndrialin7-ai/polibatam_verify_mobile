@@ -30,6 +30,7 @@ class VerifikasiKonfirmasiDialog extends StatelessWidget {
     final validCount = pendaftar.jumlahDokumenValid == 0
         ? total
         : pendaftar.jumlahDokumenValid;
+    final daftarDokumen = pendaftar.dokumen.map((d) => d.kode).join(', ');
 
     return Dialog(
       backgroundColor: AppColors.surface,
@@ -49,7 +50,7 @@ class VerifikasiKonfirmasiDialog extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.space8),
             Text(
-              'Hasil: KTP, Ijazah, SKHU \u2014 $validCount/$total Valid \u2192 status berkas Valid. Keputusan dicatat pada riwayat.',
+              'Hasil: $daftarDokumen \u2014 $validCount/$total Valid \u2192 status berkas Valid. Keputusan dicatat pada riwayat.',
               style: AppTextStyles.bodyMuted,
             ),
             const SizedBox(height: AppSpacing.space20),

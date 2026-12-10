@@ -32,6 +32,9 @@ abstract final class AppColors {
   static const Color surface = Color(0xFFFFFFFF);
   static const Color surfaceSubtle = Color(0xFFF7F9FC);
 
+  /// Latar kolom input nonaktif / read-only yang kontras dengan latar halaman.
+  static const Color disabledFill = Color(0xFFE6ECF4);
+
   /// Garis pemisah & batas default kartu/kontainer.
   static const Color divider = Color(0xFFE0E9F0);
   static const Color border = divider;

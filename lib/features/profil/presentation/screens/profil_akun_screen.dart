@@ -11,7 +11,7 @@ class ProfilAkunScreen extends StatelessWidget {
     super.key,
     this.nama = 'Rina Lestari',
     this.akun = 'rina.lestari',
-    this.peran = 'Admin Berkas',
+    this.peran = 'Admin SILAU',
     this.unit = 'Pusat Informasi',
     this.footerNote =
         'Data akun hanya dapat dilihat. Perubahan profil dikelola Super Admin; ubah kata sandi dilakukan melalui aplikasi web.',
@@ -92,9 +92,9 @@ class _ReadOnlyProfileField extends StatelessWidget {
             vertical: AppSpacing.space12,
           ),
           decoration: BoxDecoration(
-            color: AppColors.surfaceSubtle,
+            color: AppColors.disabledFill,
             borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
-            border: Border.all(color: AppColors.divider, width: 1),
+            border: Border.all(color: AppColors.borderStrong, width: 1),
           ),
           alignment: Alignment.centerLeft,
           child: Text(

@@ -23,21 +23,34 @@ class BuktiTransferSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Text('Bukti Transfer', style: AppTextStyles.title),
-            const Spacer(),
-            const Icon(
-              Icons.search_rounded,
-              size: 14,
-              color: AppColors.textSecondary,
-            ),
-            const SizedBox(width: AppSpacing.space4),
-            Flexible(
-              child: Text(
-                'Ketuk untuk memperbesar',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.micro.copyWith(
-                  color: AppColors.textSecondary,
+            const Text('Bukti Transfer', style: AppTextStyles.subheading),
+            const SizedBox(width: AppSpacing.space8),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.search_rounded,
+                        size: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: AppSpacing.space4),
+                      Text(
+                        'Ketuk untuk perbesar',
+                        maxLines: 1,
+                        softWrap: false,
+                        style: AppTextStyles.micro.copyWith(
+                          fontSize: 10.5,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
