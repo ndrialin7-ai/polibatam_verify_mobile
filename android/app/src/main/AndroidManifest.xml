@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Akses API /api/v1 (HTTPS di produksi, NFR-01). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="polibatam_verify_mobile"
         android:name="${applicationName}"

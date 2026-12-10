@@ -17,25 +17,14 @@ class PembayaranCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final jenisLabel = tagihan.jenisTagihan == JenisTagihan.semester
-        ? (tagihan.isSemester2 ? 'Semester 2' : 'Semester 1')
-        : tagihan.jenisTagihan.ringkasLabel;
-
-    final (badgeLabel, badgeVariant) = switch (tagihan.statusPembayaran) {
-      StatusPembayaran.lunas => ('Lunas', PvBadgeVariant.approved),
-      StatusPembayaran.ditolak => ('Ditolak', PvBadgeVariant.rejected),
-      StatusPembayaran.menungguVerifikasi =>
-        tagihan.statusBerkas == StatusBerkasPembayaran.valid
-            ? ('Siap diputuskan', PvBadgeVariant.pending)
-            : (tagihan.statusDaftarLabel, tagihan.statusDaftarBadgeVariant),
-    };
+    final jenisLabel = tagihan.isSemester ? tagihan.keperluan : tagihan.jenisTagihan.ringkasLabel;
 
     return PvListItem(
       title: tagihan.nama,
-      subtitle: '$jenisLabel \u00b7 ${tagihan.nominalDaftarLabel}',
+      subtitle: '$jenisLabel \u00b7 ${tagihan.nominalFormatted}',
       badge: PvBadge(
-        label: badgeLabel,
-        variant: badgeVariant,
+        label: tagihan.statusDaftarLabel,
+        variant: tagihan.statusDaftarBadgeVariant,
         compact: true,
       ),
       onTap: onTap,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../penampil_berkas/penampil_berkas.dart';
 import '../../domain/models/tagihan_pembayaran.dart';
 
 /// VK2 · Zoom Bukti Transfer (bagian dari HM-25).
@@ -101,78 +102,7 @@ class _ZoomBuktiTransferScreenState extends State<ZoomBuktiTransferScreen> {
                   minScale: _minScale,
                   maxScale: _maxScale,
                   boundaryMargin: const EdgeInsets.all(AppSpacing.space32),
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.space24),
-                      child: Container(
-                        width: double.infinity,
-                        constraints: const BoxConstraints(
-                          maxWidth: AppSpacing.contentWidth,
-                        ),
-                        padding: const EdgeInsets.all(AppSpacing.space20),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius:
-                              BorderRadius.circular(AppSpacing.radiusCard),
-                          border: Border.all(
-                            color: AppColors.accentBorder,
-                            width: 1,
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'BUKTI TRANSFER',
-                              style: AppTextStyles.label.copyWith(
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.space4),
-                            Text(
-                              'CONTOH DOKUMEN',
-                              style: AppTextStyles.micro.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.space16),
-                            const Text(
-                              'Transfer berhasil',
-                              style: AppTextStyles.headingMedium,
-                            ),
-                            const SizedBox(height: AppSpacing.space8),
-                            Text(
-                              tagihan.nominalThumbnail,
-                              style: AppTextStyles.headingLarge,
-                            ),
-                            const SizedBox(height: AppSpacing.space16),
-                            Text(
-                              tagihan.tanggalTransfer,
-                              style: AppTextStyles.bodySmall.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.space4),
-                            Text(
-                              tagihan.rekeningTujuan,
-                              style: AppTextStyles.bodySmall.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.space4),
-                            Text(
-                              'Pengirim: ${tagihan.nama}',
-                              style: AppTextStyles.bodySmall.copyWith(
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+                  child: IsiBerkasMemori(berkasId: tagihan.buktiId, pdf: tagihan.buktiPdf, label: 'bukti transfer'),
                 ),
               ),
             ),

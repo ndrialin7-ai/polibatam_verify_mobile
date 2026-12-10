@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:pdfx/pdfx.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/pv_button.dart';
+import '../../../../data/repository_scope.dart';
 import '../../../verifikasi_berkas/domain/models/pendaftar.dart';
 
 /// Aksi verifikasi dokumen dari layar penampil berkas.
@@ -215,29 +217,6 @@ class _PenampilBerkasScreenState extends State<PenampilBerkasScreen> {
           documentLabel,
           style: AppTextStyles.title.copyWith(color: AppColors.surface),
         ),
-        actions: [
-          TextButton.icon(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'File asli untuk $documentLabel belum tersedia untuk diunduh.',
-                  ),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
-            icon: const Icon(
-              Icons.download_rounded,
-              size: 16,
-              color: AppColors.surface,
-            ),
-            label: Text(
-              'Unduh',
-              style: AppTextStyles.label.copyWith(color: AppColors.surface),
-            ),
-          ),
-        ],
       ),
       body: SafeArea(
         child: Column(
@@ -253,78 +232,7 @@ class _PenampilBerkasScreenState extends State<PenampilBerkasScreen> {
                   minScale: _minScale,
                   maxScale: _maxScale,
                   boundaryMargin: const EdgeInsets.all(AppSpacing.space32),
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.space24),
-                      child: Container(
-                        width: double.infinity,
-                        constraints: const BoxConstraints(
-                          maxWidth: AppSpacing.contentWidth,
-                        ),
-                        padding: const EdgeInsets.all(AppSpacing.space20),
-                        decoration: BoxDecoration(
-                          color: AppColors.interactiveCard,
-                          borderRadius: BorderRadius.circular(
-                            AppSpacing.radiusCard,
-                          ),
-                          border: Border.all(
-                            color: AppColors.accentBorder,
-                            width: 1,
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              dokumen.judulHeader,
-                              style: AppTextStyles.label.copyWith(
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.space4),
-                            Text(
-                              'CONTOH DOKUMEN',
-                              style: AppTextStyles.micro.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.space16),
-                            Text(
-                              widget.pendaftar.nama,
-                              style: AppTextStyles.headingMedium,
-                            ),
-                            const SizedBox(height: AppSpacing.space4),
-                            Text(
-                              widget.pendaftar.nik,
-                              style: AppTextStyles.body,
-                            ),
-                            const SizedBox(height: AppSpacing.space12),
-                            Text(
-                              'PROGRAM',
-                              style: AppTextStyles.micro.copyWith(
-                                color: AppColors.textSecondary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.space4),
-                            Text(
-                              widget.pendaftar.peminatan,
-                              style: AppTextStyles.bodySmall.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.space4),
-                            const Text(
-                              'Dokumen pendaftaran microcredential',
-                              style: AppTextStyles.caption,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+                  child: IsiBerkasMemori(key: ValueKey(dokumen.berkasId), berkasId: dokumen.berkasId, pdf: dokumen.isPdf, label: dokumen.kode),
                 ),
               ),
             ),
@@ -480,6 +388,90 @@ class _DocumentTabButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Memuat berkas lewat tautan bertanda tangan dan menampilkannya dari memori saja (tidak disimpan ke disk).
+class IsiBerkasMemori extends StatefulWidget {
+  const IsiBerkasMemori({super.key, required this.berkasId, required this.pdf, required this.label});
+
+  final int? berkasId;
+  final bool pdf;
+  final String label;
+
+  @override
+  State<IsiBerkasMemori> createState() => _IsiBerkasState();
+}
+
+class _IsiBerkasState extends State<IsiBerkasMemori> {
+  Future<List<Uint8List>>? _halaman;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _halaman ??= _muat();
+  }
+
+  Future<List<Uint8List>> _muat() async {
+    final id = widget.berkasId;
+    if (id == null) return const [];
+    final bytes = await RepositoryScope.of(context).unduhBerkas(id);
+    if (bytes.isEmpty || !widget.pdf) return [bytes];
+    final doc = await PdfDocument.openData(bytes);
+    try {
+      return [
+        for (var i = 1; i <= doc.pagesCount; i++) await _render(doc, i),
+      ];
+    } finally {
+      await doc.close();
+    }
+  }
+
+  Future<Uint8List> _render(PdfDocument doc, int nomor) async {
+    final page = await doc.getPage(nomor);
+    try {
+      final img = await page.render(width: page.width * 2, height: page.height * 2, format: PdfPageImageFormat.png);
+      return img!.bytes;
+    } finally {
+      await page.close();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Uint8List>>(
+      future: _halaman,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator(color: AppColors.surface));
+        }
+        final halaman = snap.data ?? const [];
+        if (snap.hasError || halaman.isEmpty || halaman.first.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.space24),
+              child: Text(
+                snap.hasError ? 'Berkas ${widget.label} gagal dimuat. Tutup lalu buka kembali.' : 'Pratinjau ${widget.label} tidak tersedia.',
+                style: AppTextStyles.body.copyWith(color: AppColors.surface),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          );
+        }
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.space16),
+          child: Column(
+            children: [
+              for (final h in halaman)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.space12),
+                  child: Image.memory(h, fit: BoxFit.contain, gaplessPlayback: true),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

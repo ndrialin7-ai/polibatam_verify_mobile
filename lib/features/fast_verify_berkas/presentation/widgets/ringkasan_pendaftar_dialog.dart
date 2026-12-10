@@ -32,7 +32,7 @@ class RingkasanPendaftarDialog extends StatelessWidget {
     if (pendaftar.adaDokumenDitolak) {
       return '$ringkasanDok \u2192 berkas Perlu Revisi. Selesaikan dan lanjut?';
     }
-    return '$ringkasanDok \u2192 berkas Valid. Selesaikan dan lanjut ke pendaftar berikutnya?';
+    return '$ringkasanDok \u2192 berkas Masuk Kuota. Selesaikan dan lanjut ke pendaftar berikutnya?';
   }
 
   @override

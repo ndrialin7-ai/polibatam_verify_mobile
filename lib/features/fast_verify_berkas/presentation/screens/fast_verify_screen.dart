@@ -3,42 +3,32 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/pv_app_bar.dart';
+import '../../../../core/widgets/pv_toast.dart';
+import '../../../../data/repository.dart';
+import '../../../../data/repository_scope.dart';
+import '../../../../system/widgets/tanpa_koneksi_screen.dart';
 import '../../../penampil_berkas/penampil_berkas.dart';
 import '../../../verifikasi_berkas/domain/models/pendaftar.dart';
+import '../../../verifikasi_berkas/presentation/widgets/checklist_valid_sheet.dart';
 import '../../../verifikasi_berkas/presentation/widgets/tolak_dokumen_sheet.dart';
-import '../../data/fast_verify_dummy_data.dart';
 import '../widgets/fast_verify_action_bar.dart';
 import '../widgets/fast_verify_petunjuk_dialog.dart';
 import '../widgets/fast_verify_progress_bar.dart';
 import '../widgets/pendaftar_swipe_card.dart';
 import '../widgets/ringkasan_pendaftar_dialog.dart';
 import '../widgets/swipe_hint_bar.dart';
-import '../widgets/undo_snackbar.dart';
 import 'fast_verify_selesai_screen.dart';
 
-class _FastVerifyHistoryEntry {
-  const _FastVerifyHistoryEntry({
-    required this.pendaftarIndex,
-    required this.pendaftarSnapshot,
-    required this.wasValid,
-  });
-
-  final int pendaftarIndex;
-  final Pendaftar pendaftarSnapshot;
-  final bool wasValid;
-}
-
-/// FV1–FV11 · Layar utama Fast Verify Berkas berbasis geser kartu dokumen.
+/// HM-16–HM-24 · Fast Verify Berkas: antrean dari API, satu kartu per dokumen.
+/// Keputusan langsung dikirim ke API dan tercatat di audit, sehingga tidak ada "Urungkan" (AE-18).
 class FastVerifyScreen extends StatefulWidget {
   const FastVerifyScreen({
     super.key,
-    this.initialQueue,
     this.showGuideOnOpen = true,
     this.onKembaliDashboard,
     this.onLihatPendaftaran,
   });
 
-  final List<Pendaftar>? initialQueue;
   final bool showGuideOnOpen;
   final VoidCallback? onKembaliDashboard;
   final VoidCallback? onLihatPendaftaran;
@@ -48,129 +38,122 @@ class FastVerifyScreen extends StatefulWidget {
 }
 
 class _FastVerifyScreenState extends State<FastVerifyScreen> {
-  late final List<Pendaftar> _queue;
-  final List<_FastVerifyHistoryEntry> _history = [];
+  late PvRepository _repo;
+  List<int>? _antrean;
+  Pendaftar? _pendaftar;
+  Object? _galat;
+  bool _dimuat = false;
 
-  int _currentPendaftarIndex = 0;
+  int _posisi = 0;
   int _activeDocIndex = 0;
   int _validCount = 0;
   int _perluRevisiCount = 0;
   bool _isProcessing = false;
 
   @override
-  void initState() {
-    super.initState();
-    _queue = widget.initialQueue != null
-        ? List<Pendaftar>.from(widget.initialQueue!)
-        : FastVerifyDummyData.buildAntrean();
-
-    if (widget.showGuideOnOpen && _queue.isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          FastVerifyPetunjukDialog.show(context);
-        }
-      });
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _repo = RepositoryScope.of(context);
+    if (!_dimuat) {
+      _dimuat = true;
+      _muatAntrean();
     }
   }
 
-  Pendaftar get _currentPendaftar => _queue[_currentPendaftarIndex];
+  Future<void> _muatAntrean() async {
+    if (_galat != null) setState(() => _galat = null);
+    try {
+      final items = await _repo.antreanBerkas();
+      if (!mounted) return;
+      setState(() => _antrean = [for (final i in items) i.id]);
+      if (items.isEmpty) return;
+      await _muatPendaftar();
+      if (mounted && widget.showGuideOnOpen) await FastVerifyPetunjukDialog.show(context);
+    } catch (e) {
+      if (mounted) setState(() => _galat = e);
+    }
+  }
+
+  /// Muat detail pendaftar di posisi saat ini; dokumen yang sudah diputuskan dilewati.
+  Future<void> _muatPendaftar() async {
+    if (_galat != null) setState(() => _galat = null);
+    try {
+      final p = await _repo.detailBerkas(_antrean![_posisi]);
+      if (!mounted) return;
+      setState(() {
+        _pendaftar = p;
+        final belum = p.dokumen.indexWhere((d) => d.status == StatusDokumen.belum);
+        _activeDocIndex = belum < 0 ? 0 : belum;
+      });
+      if (p.statusBerkas != StatusBerkas.diajukan) {
+        await _lanjut(); // sudah diselesaikan pihak lain
+      } else if (p.semuaDiputuskan) {
+        await _ringkasan();
+      }
+    } catch (e) {
+      if (mounted) setState(() => _galat = e);
+    }
+  }
 
   Future<void> _handleValidCurrentDoc() async {
-    if (_isProcessing || _queue.isEmpty) return;
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    setState(() => _isProcessing = true);
-
-    try {
-      final updatedDocs = List<DokumenPendaftar>.from(_currentPendaftar.dokumen);
-      updatedDocs[_activeDocIndex] = updatedDocs[_activeDocIndex].copyWith(
-        status: StatusDokumen.valid,
-        alasanPenolakan: const [],
-        clearCatatanPenolakan: true,
-      );
-
-      setState(() {
-        _queue[_currentPendaftarIndex] = _currentPendaftar.copyWith(
-          dokumen: updatedDocs,
-        );
-      });
-
-      await _advanceOrSummarize();
-    } finally {
-      if (mounted) {
-        setState(() => _isProcessing = false);
-      }
-    }
+    final doc = _pendaftar?.dokumen[_activeDocIndex];
+    if (_isProcessing || doc == null) return;
+    if (!await ChecklistValidSheet.show(context, doc) || !mounted) return;
+    await _putuskan(valid: true);
   }
 
   Future<void> _handleTolakCurrentDoc() async {
-    if (_isProcessing || _queue.isEmpty) return;
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    final doc = _pendaftar?.dokumen[_activeDocIndex];
+    if (_isProcessing || doc == null) return;
+    final result = await TolakDokumenSheet.show(context, jenisDokumen: doc.kode, kriteria: doc.kriteria);
+    if (!mounted || result == null) return;
+    await _putuskan(valid: false, hasil: result);
+  }
+
+  Future<void> _putuskan({required bool valid, TolakDokumenResult? hasil}) async {
+    final p = _pendaftar!;
     setState(() => _isProcessing = true);
-
     try {
-      final currentDoc = _currentPendaftar.dokumen[_activeDocIndex];
-      final result = await TolakDokumenSheet.show(
-        context,
-        jenisDokumen: currentDoc.kode,
-        initialAlasan: currentDoc.alasanPenolakan,
-        initialCatatan: currentDoc.catatanPenolakan,
-      );
-      if (!mounted || result == null) return;
-
-      final updatedDocs = List<DokumenPendaftar>.from(_currentPendaftar.dokumen);
-      updatedDocs[_activeDocIndex] = currentDoc.copyWith(
-        status: StatusDokumen.ditolak,
-        alasanPenolakan: result.alasan,
-        catatanPenolakan: result.catatan,
-      );
-
-      setState(() {
-        _queue[_currentPendaftarIndex] = _currentPendaftar.copyWith(
-          dokumen: updatedDocs,
-        );
-      });
-
-      await _advanceOrSummarize();
-    } finally {
-      if (mounted) {
-        setState(() => _isProcessing = false);
+      final baru = await _repo.putuskanDokumen(p.id, p.dokumen[_activeDocIndex],
+          valid: valid, kriteriaTerpenuhi: hasil?.kriteriaTerpenuhi ?? const [], catatan: hasil?.catatan);
+      if (!mounted) return;
+      final docs = List<DokumenPendaftar>.from(p.dokumen);
+      docs[_activeDocIndex] = baru.copyWith(alasanPenolakan: hasil?.alasan, catatanPenolakan: hasil?.catatan);
+      setState(() => _pendaftar = p.copyWith(dokumen: docs));
+      final berikut = docs.indexWhere((d) => d.status == StatusDokumen.belum);
+      if (berikut >= 0) {
+        setState(() => _activeDocIndex = berikut);
+      } else {
+        await _ringkasan();
       }
+    } catch (e) {
+      if (mounted) await tanganiGalat(context, e, muatUlang: _muatPendaftar);
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
     }
   }
 
-  Future<void> _advanceOrSummarize() async {
-    final lastDocIndex = _currentPendaftar.dokumen.length - 1;
-    if (_activeDocIndex < lastDocIndex) {
-      setState(() => _activeDocIndex += 1);
+  Future<void> _ringkasan() async {
+    final p = _pendaftar!;
+    final confirmed = await RingkasanPendaftarDialog.show(context, p);
+    if (!mounted) return;
+    if (!confirmed) {
+      PvToast.show(context, '${p.nama} dilewati. Selesaikan dari daftar Pendaftaran.', type: PvToastType.info);
+      await _lanjut();
       return;
     }
-
-    final confirmed =
-        await RingkasanPendaftarDialog.show(context, _currentPendaftar);
-    if (!mounted || !confirmed) {
-      return;
+    try {
+      final status = await _repo.selesaikanVerifikasi(p.id);
+      if (!mounted) return;
+      setState(() => status == StatusBerkas.perluRevisi ? _perluRevisiCount++ : _validCount++);
+      await _lanjut();
+    } catch (e) {
+      if (mounted) await tanganiGalat(context, e, muatUlang: _muatPendaftar);
     }
+  }
 
-    final completedPendaftar = _currentPendaftar;
-    final isValid = !completedPendaftar.adaDokumenDitolak;
-
-    _history.add(
-      _FastVerifyHistoryEntry(
-        pendaftarIndex: _currentPendaftarIndex,
-        pendaftarSnapshot: completedPendaftar,
-        wasValid: isValid,
-      ),
-    );
-
-    if (isValid) {
-      _validCount += 1;
-    } else {
-      _perluRevisiCount += 1;
-    }
-
-    final isLastPendaftar = _currentPendaftarIndex >= _queue.length - 1;
-    if (isLastPendaftar) {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+  Future<void> _lanjut() async {
+    if (_posisi >= _antrean!.length - 1) {
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => FastVerifySelesaiScreen(
@@ -183,42 +166,21 @@ class _FastVerifyScreenState extends State<FastVerifyScreen> {
       );
       return;
     }
-
     setState(() {
-      _currentPendaftarIndex += 1;
-      _activeDocIndex = 0;
+      _posisi++;
+      _pendaftar = null;
     });
-
-    UndoSnackbar.show(
-      context,
-      pendaftar: completedPendaftar,
-      onUndo: _handleUndo,
-    );
-  }
-
-  void _handleUndo() {
-    if (_history.isEmpty || !mounted) return;
-    final last = _history.removeLast();
-
-    setState(() {
-      if (last.wasValid) {
-        _validCount = (_validCount - 1).clamp(0, _queue.length);
-      } else {
-        _perluRevisiCount = (_perluRevisiCount - 1).clamp(0, _queue.length);
-      }
-      _queue[last.pendaftarIndex] = last.pendaftarSnapshot;
-      _currentPendaftarIndex = last.pendaftarIndex;
-      _activeDocIndex = last.pendaftarSnapshot.dokumen.length - 1;
-    });
+    await _muatPendaftar();
   }
 
   Future<void> _openPenampilDokumen(int docIndex) async {
+    final p = _pendaftar!;
     final result = await Navigator.of(context).push<PenampilBerkasResult>(
       MaterialPageRoute(
         builder: (_) => PenampilBerkasScreen(
-          pendaftar: _currentPendaftar,
+          pendaftar: p,
           initialIndex: docIndex,
-          showVerificationActions: true,
+          showVerificationActions: p.dokumen[docIndex].status == StatusDokumen.belum,
         ),
       ),
     );
@@ -227,14 +189,21 @@ class _FastVerifyScreenState extends State<FastVerifyScreen> {
     setState(() => _activeDocIndex = result.dokumenIndex);
     if (result.action == PenampilBerkasAction.valid) {
       await _handleValidCurrentDoc();
-    } else if (result.action == PenampilBerkasAction.tolak) {
+    } else {
       await _handleTolakCurrentDoc();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_queue.isEmpty) {
+    final antrean = _antrean;
+    if (_galat != null) {
+      return Scaffold(
+        appBar: const PvAppBar(title: 'Fast Verify'),
+        body: TanpaKoneksiScreen(onRetry: antrean == null ? _muatAntrean : _muatPendaftar),
+      );
+    }
+    if (antrean != null && antrean.isEmpty) {
       return FastVerifySelesaiScreen(
         validCount: _validCount,
         perluRevisiCount: _perluRevisiCount,
@@ -242,41 +211,41 @@ class _FastVerifyScreenState extends State<FastVerifyScreen> {
         onLihatPendaftaran: widget.onLihatPendaftaran,
       );
     }
+    final p = _pendaftar;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: const PvAppBar(title: 'Fast Verify'),
       body: SafeArea(
         top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.space16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              FastVerifyProgressBar(
-                currentNumber: _currentPendaftarIndex + 1,
-                totalCount: _queue.length,
+        child: antrean == null || p == null
+            ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+            : SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.space16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FastVerifyProgressBar(currentNumber: _posisi + 1, totalCount: antrean.length),
+                    const SizedBox(height: AppSpacing.space16),
+                    PendaftarSwipeCard(
+                      pendaftar: p,
+                      activeDocIndex: _activeDocIndex,
+                      onSwipeRight: _handleValidCurrentDoc,
+                      onSwipeLeft: _handleTolakCurrentDoc,
+                      onTapDokumen: _openPenampilDokumen,
+                      enabled: !_isProcessing,
+                    ),
+                    const SizedBox(height: AppSpacing.space16),
+                    const SwipeHintBar(),
+                    const SizedBox(height: AppSpacing.space12),
+                    FastVerifyActionBar(
+                      onTolak: _handleTolakCurrentDoc,
+                      onValid: _handleValidCurrentDoc,
+                      isBusy: _isProcessing,
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: AppSpacing.space16),
-              PendaftarSwipeCard(
-                pendaftar: _currentPendaftar,
-                activeDocIndex: _activeDocIndex,
-                onSwipeRight: _handleValidCurrentDoc,
-                onSwipeLeft: _handleTolakCurrentDoc,
-                onTapDokumen: _openPenampilDokumen,
-                enabled: !_isProcessing,
-              ),
-              const SizedBox(height: AppSpacing.space16),
-              const SwipeHintBar(),
-              const SizedBox(height: AppSpacing.space12),
-              FastVerifyActionBar(
-                onTolak: _handleTolakCurrentDoc,
-                onValid: _handleValidCurrentDoc,
-                isBusy: _isProcessing,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

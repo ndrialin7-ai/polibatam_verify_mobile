@@ -1,67 +1,145 @@
 import 'package:flutter/material.dart';
 
-import '../../../pendaftaran/presentation/screens/pendaftaran_screen.dart';
-import '../../../verifikasi_pembayaran/domain/models/tagihan_pembayaran.dart';
-import 'dasbor_keuangan_screen.dart';
-import 'dasbor_silau_screen.dart';
+import '../../../../core/format.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/pv_app_bar.dart';
+import '../../../../core/widgets/pv_pemuat.dart';
+import '../../../../data/repository.dart';
+import '../../../../data/repository_scope.dart';
+import '../../../notifikasi/presentation/screens/notifikasi_screen.dart';
+import '../widgets/antrean_alert_banner.dart';
+import '../widgets/dasbor_header_card.dart';
+import '../widgets/fast_verify_button.dart';
+import '../widgets/stat_card.dart';
 
-/// Wrapper kompatibilitas yang memilih Dashboard Keuangan atau Admin SILAU.
-class DasborScreen extends StatelessWidget {
+/// HM-04 · Dasbor petugas: angka antrean dari `GET /dasbor/ringkasan` sesuai peran.
+class DasborScreen extends StatefulWidget {
   const DasborScreen({
     super.key,
-    this.namaPetugas = 'Budi Santoso',
-    this.subjudulPetugas,
-    this.isKeuangan = true,
-    this.items = PendaftaranScreen.defaultItems,
-    this.pembayaranItems = TagihanPembayaran.defaultList,
-    this.onTagihanChanged,
+    required this.namaPetugas,
+    required this.subjudulPetugas,
+    required this.isKeuangan,
     this.onOpenDaftar,
-    this.onNavigateToPendaftaran,
-    this.onNavigateToPembayaran,
     this.onOpenFastVerify,
-    this.showBackButton = false,
   });
 
   final String namaPetugas;
-  final String? subjudulPetugas;
+  final String subjudulPetugas;
   final bool isKeuangan;
-  final List<PendaftaranItem> items;
-  final List<TagihanPembayaran> pembayaranItems;
-  final ValueChanged<TagihanPembayaran>? onTagihanChanged;
   final VoidCallback? onOpenDaftar;
-  final ValueChanged<PendaftaranStatusFilter>? onNavigateToPendaftaran;
-  final ValueChanged<String>? onNavigateToPembayaran;
   final VoidCallback? onOpenFastVerify;
-  final bool showBackButton;
+
+  @override
+  State<DasborScreen> createState() => DasborScreenState();
+}
+
+class DasborScreenState extends State<DasborScreen> {
+  final _pemuat = GlobalKey<PvPemuatState<RingkasanDasbor>>();
+
+  Future<void> muatUlang() async => _pemuat.currentState?.muatUlang();
+
+  Future<void> _openNotifikasi() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NotifikasiScreen()));
+    await muatUlang();
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (isKeuangan) {
-      return DasborKeuanganScreen(
-        namaPetugas: namaPetugas,
-        subjudulPetugas: subjudulPetugas ?? 'Admin Keuangan',
-        pembayaranItems: pembayaranItems,
-        onTagihanChanged: onTagihanChanged,
-        onOpenDaftar:
-            onOpenDaftar ??
-            (onNavigateToPendaftaran != null
-                ? () => onNavigateToPendaftaran!(PendaftaranStatusFilter.semua)
-                : null),
-        onNavigateToPembayaran: onNavigateToPembayaran,
-        onOpenFastVerify: onOpenFastVerify,
-        showBackButton: showBackButton,
-      );
-    }
-
-    return DasborSilauScreen(
-      namaPetugas: namaPetugas,
-      subjudulPetugas: subjudulPetugas ?? 'Admin SILAU',
-      items: items,
-      onNavigateToPendaftaran:
-          onNavigateToPendaftaran ??
-          (onOpenDaftar != null ? (_) => onOpenDaftar!() : null),
-      onOpenFastVerify: onOpenFastVerify,
-      showBackButton: showBackButton,
+    final repo = RepositoryScope.of(context);
+    return PvPemuat<RingkasanDasbor>(
+      key: _pemuat,
+      muat: repo.ringkasan,
+      builder: (context, r, muatUlang) => Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: PvAppBar(
+          title: 'Dashboard',
+          showBackButton: false,
+          actions: [
+            IconButton(
+              tooltip: r.notifikasiBelumDibaca > 0
+                  ? 'Notifikasi, ${r.notifikasiBelumDibaca} belum dibaca'
+                  : 'Notifikasi',
+              onPressed: _openNotifikasi,
+              icon: Badge(
+                isLabelVisible: r.notifikasiBelumDibaca > 0,
+                label: Text('${r.notifikasiBelumDibaca}'),
+                backgroundColor: AppColors.danger,
+                child: const Icon(Icons.notifications_none_rounded, color: AppColors.textPrimary),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.space8),
+          ],
+        ),
+        body: SafeArea(
+          top: false,
+          child: RefreshIndicator(
+            onRefresh: muatUlang,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(AppSpacing.space16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DasborHeaderCard(nama: widget.namaPetugas, subtitle: widget.subjudulPetugas),
+                  const SizedBox(height: AppSpacing.space12),
+                  AntreanAlertBanner(
+                    title: widget.isKeuangan
+                        ? '${r.antreanPembayaran} pembayaran menunggu verifikasi'
+                        : '${r.antreanBerkas} berkas menunggu verifikasi',
+                    onTap: widget.onOpenDaftar,
+                  ),
+                  const SizedBox(height: AppSpacing.space16),
+                  if (widget.isKeuangan) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: StatCard(
+                            value: '${r.siapDiputuskan}',
+                            label: 'Siap diputuskan',
+                            icon: Icons.description_outlined,
+                            onTap: widget.onOpenDaftar,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.space12),
+                        Expanded(
+                          child: StatCard(
+                            value: '${r.antreanPembayaran}',
+                            label: 'Menunggu verifikasi',
+                            icon: Icons.schedule_rounded,
+                            iconColor: AppColors.primary,
+                            highlighted: true,
+                            actionLabel: 'Buka ›',
+                            onTap: widget.onOpenDaftar,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.space12),
+                    StatCard(
+                      value: Format.rupiah(r.lunasHariIni),
+                      label: 'Lunas hari ini',
+                      icon: Icons.check_rounded,
+                      iconColor: AppColors.success,
+                    ),
+                  ] else
+                    StatCard(
+                      value: '${r.antreanBerkas}',
+                      label: 'Menunggu verifikasi berkas',
+                      icon: Icons.schedule_rounded,
+                      iconColor: AppColors.primary,
+                      highlighted: true,
+                      actionLabel: 'Buka ›',
+                      onTap: widget.onOpenDaftar,
+                    ),
+                  const SizedBox(height: AppSpacing.space16),
+                  FastVerifyButton(onPressed: widget.onOpenFastVerify ?? () {}),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -223,15 +223,12 @@ class _PendaftarCardContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final berkasVariant = switch (pendaftar.statusBerkas) {
-      StatusBerkas.valid => PvBadgeVariant.approved,
+      StatusBerkas.masukKuota => PvBadgeVariant.approved,
       StatusBerkas.perluRevisi => PvBadgeVariant.rejected,
       StatusBerkas.diajukan => PvBadgeVariant.pending,
+      StatusBerkas.lainnya => PvBadgeVariant.neutral,
     };
-
-    final kuotaVariant = switch (pendaftar.statusKuota) {
-      StatusKuota.daftarTunggu => PvBadgeVariant.neutral,
-      _ => PvBadgeVariant.pending,
-    };
+    final minimumTercapai = pendaftar.npdTerbit >= pendaftar.kuotaMinimum;
 
     return PvCard(
       padding: const EdgeInsets.all(AppSpacing.space16),
@@ -273,13 +270,13 @@ class _PendaftarCardContent extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Kuota peminatan',
+                        'NPD terbit / kuota min.',
                         style: AppTextStyles.caption,
                       ),
                       const SizedBox(height: AppSpacing.space8),
                       PvBadge(
-                        label: pendaftar.kuotaLabel,
-                        variant: kuotaVariant,
+                        label: '${pendaftar.npdTerbit} / ${pendaftar.kuotaMinimum}',
+                        variant: minimumTercapai ? PvBadgeVariant.approved : PvBadgeVariant.pending,
                         compact: true,
                       ),
                     ],

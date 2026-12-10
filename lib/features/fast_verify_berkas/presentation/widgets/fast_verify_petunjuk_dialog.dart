@@ -38,7 +38,7 @@ class FastVerifyPetunjukDialog extends StatelessWidget {
             const SizedBox(height: AppSpacing.space16),
             const _PetunjukItem(
               judul: 'Geser kanan',
-              deskripsi: 'Tandai dokumen Valid',
+              deskripsi: 'Centang semua kriteria, lalu tandai Valid',
             ),
             const SizedBox(height: AppSpacing.space12),
             const _PetunjukItem(
@@ -50,14 +50,9 @@ class FastVerifyPetunjukDialog extends StatelessWidget {
               judul: 'Ketuk dokumen',
               deskripsi: 'Perbesar untuk dibaca',
             ),
-            const SizedBox(height: AppSpacing.space12),
-            const _PetunjukItem(
-              judul: 'Urungkan',
-              deskripsi: 'Tersedia beberapa detik setelah keputusan',
-            ),
             const SizedBox(height: AppSpacing.space16),
             const Text(
-              'Kartu berisi satu dokumen. Setelah semua dokumen pendaftar diputuskan, muncul ringkasan untuk Selesaikan & lanjut.',
+              'Kartu berisi satu dokumen. Setelah semua dokumen pendaftar diputuskan, muncul ringkasan untuk Selesaikan & lanjut. Keputusan langsung tersimpan dan tercatat di audit.',
               style: AppTextStyles.caption,
             ),
             const SizedBox(height: AppSpacing.space20),
