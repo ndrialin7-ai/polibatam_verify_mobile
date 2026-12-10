@@ -113,6 +113,7 @@ class _KartuTagihanScreenState extends State<KartuTagihanScreen> {
       await _next();
       return;
     }
+    if (!await KonfirmasiLunasDialog.show(context, tagihan) || !mounted) return; // HM-30
     await _putuskan(() => _repo.tandaiLunas(tagihan), '${tagihan.nama} · ${tagihan.keperluan} Lunas', lunas: true);
   }
 
@@ -182,7 +183,7 @@ class _KartuTagihanScreenState extends State<KartuTagihanScreen> {
                 key: ValueKey(_index),
                 confirmDismiss: (direction) async {
                   if (direction == DismissDirection.startToEnd) {
-                    _handleLunas();
+                    await _handleLunas();
                   } else {
                     await _handleTolak();
                   }

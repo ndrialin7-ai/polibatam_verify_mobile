@@ -46,6 +46,8 @@ void main() {
     expect(find.text('Atma Fauzilla'), findsWidgets);
     expect(find.text('Bagas Saputra'), findsNothing); // belum lolos gerbang ganda (BR-74)
     await ketuk(tester, find.widgetWithText(PvButton, 'Tandai Lunas'));
+    expect(repo.log, isEmpty); // HM-30: wajib konfirmasi dulu
+    await ketuk(tester, find.widgetWithText(PvButton, 'Konfirmasi'));
     expect(repo.log, ['lunas TG-2026-000001']);
     expect(find.textContaining('1 Lunas'), findsOneWidget);
   });
