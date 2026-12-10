@@ -39,7 +39,7 @@ void main() {
     expect(repo.log, isEmpty);
     await ketuk(tester, find.text('Nominal tidak sesuai'));
     await ketuk(tester, tombol('Tolak Pembayaran'));
-    await ketuk(tester, find.descendant(of: find.byType(Dialog), matching: tombol('Tolak')));
+    await ketuk(tester, find.descendant(of: find.byType(Dialog), matching: tombol('Konfirmasi')));
     expect(repo.log, ['tolak TG-2026-000001']);
   });
 
