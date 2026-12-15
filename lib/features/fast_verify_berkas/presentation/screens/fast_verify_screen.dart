@@ -199,7 +199,7 @@ class _FastVerifyScreenState extends State<FastVerifyScreen> {
     final antrean = _antrean;
     if (_galat != null) {
       return Scaffold(
-        appBar: const PvAppBar(title: 'Fast Verify'),
+        appBar: const PvAppBar(title: 'Fast Verify Berkas'),
         body: TanpaKoneksiScreen(onRetry: antrean == null ? _muatAntrean : _muatPendaftar),
       );
     }
@@ -215,7 +215,7 @@ class _FastVerifyScreenState extends State<FastVerifyScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: const PvAppBar(title: 'Fast Verify'),
+      appBar: const PvAppBar(title: 'Fast Verify Berkas'),
       body: SafeArea(
         top: false,
         child: antrean == null || p == null

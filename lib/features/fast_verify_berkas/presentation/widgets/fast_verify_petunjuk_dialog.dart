@@ -5,15 +5,18 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/pv_button.dart';
 
-/// FV1 · Dialog panduan penggunaan Fast Verify yang tampil pertama kali masuk.
+/// FV1 · Dialog panduan Fast Verify yang tampil saat masuk; isi sesuai peran (berkas / pembayaran).
 class FastVerifyPetunjukDialog extends StatelessWidget {
-  const FastVerifyPetunjukDialog({super.key});
+  const FastVerifyPetunjukDialog({super.key, this.pembayaran = false});
 
-  static Future<void> show(BuildContext context) {
+  /// `true` untuk Admin Keuangan (Fast Verify Pembayaran).
+  final bool pembayaran;
+
+  static Future<void> show(BuildContext context, {bool pembayaran = false}) {
     return showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const FastVerifyPetunjukDialog(),
+      builder: (_) => FastVerifyPetunjukDialog(pembayaran: pembayaran),
     );
   }
 
@@ -36,23 +39,27 @@ class FastVerifyPetunjukDialog extends StatelessWidget {
               style: AppTextStyles.title,
             ),
             const SizedBox(height: AppSpacing.space16),
-            const _PetunjukItem(
+            _PetunjukItem(
               judul: 'Geser kanan',
-              deskripsi: 'Centang semua kriteria, lalu tandai Valid',
+              deskripsi: pembayaran
+                  ? 'Periksa nominal, lalu konfirmasi Lunas'
+                  : 'Centang semua kriteria, lalu tandai Valid',
             ),
             const SizedBox(height: AppSpacing.space12),
-            const _PetunjukItem(
+            _PetunjukItem(
               judul: 'Geser kiri',
-              deskripsi: 'Tolak dokumen, pilih alasan kriteria',
+              deskripsi: pembayaran ? 'Tolak pembayaran, pilih alasan' : 'Tolak dokumen, pilih alasan kriteria',
             ),
             const SizedBox(height: AppSpacing.space12),
-            const _PetunjukItem(
-              judul: 'Ketuk dokumen',
-              deskripsi: 'Perbesar untuk dibaca',
+            _PetunjukItem(
+              judul: pembayaran ? 'Ketuk bukti transfer' : 'Ketuk dokumen',
+              deskripsi: pembayaran ? 'Perbesar untuk dicocokkan dengan mutasi rekening' : 'Perbesar untuk dibaca',
             ),
             const SizedBox(height: AppSpacing.space16),
-            const Text(
-              'Kartu berisi satu dokumen. Setelah semua dokumen pendaftar diputuskan, muncul ringkasan untuk Selesaikan & lanjut. Keputusan langsung tersimpan dan tercatat di audit.',
+            Text(
+              pembayaran
+                  ? 'Kartu berisi satu tagihan yang berkasnya sudah Masuk Kuota. Keputusan langsung tersimpan dan tercatat di audit.'
+                  : 'Kartu berisi satu dokumen. Setelah semua dokumen pendaftar diputuskan, muncul ringkasan untuk Selesaikan & lanjut. Keputusan langsung tersimpan dan tercatat di audit.',
               style: AppTextStyles.caption,
             ),
             const SizedBox(height: AppSpacing.space20),

@@ -21,7 +21,7 @@ void main() {
     expect(find.text('1 dari 1 menunggu'), findsOneWidget);
 
     for (var i = 0; i < 3; i++) {
-      await tester.drag(find.byType(PendaftarSwipeCard), const Offset(250, 0));
+      await tester.drag(find.byType(PendaftarSwipeCard), const Offset(500, 0));
       await tester.pumpAndSettle();
       for (final cb in tester.widgetList<CheckboxListTile>(find.byType(CheckboxListTile)).toList()) {
         await tester.tap(find.text((cb.title! as Text).data!));
@@ -42,6 +42,8 @@ void main() {
   testWidgets('Fast Verify Pembayaran: hanya antrean lolos gerbang, Tandai Lunas lewat API', (tester) async {
     final repo = MockRepository(role: 'admin_keuangan');
     await pasang(tester, const KartuTagihanScreen(), repo);
+    expect(find.text('Ketuk bukti transfer'), findsOneWidget); // panduan versi pembayaran
+    await ketuk(tester, find.text('Mulai'));
 
     expect(find.text('Atma Fauzilla'), findsWidgets);
     expect(find.text('Bagas Saputra'), findsNothing); // belum lolos gerbang ganda (BR-74)

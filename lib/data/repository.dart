@@ -29,6 +29,9 @@ class Petugas {
 class RingkasanDasbor {
   const RingkasanDasbor({
     this.antreanBerkas = 0,
+    this.revisiMasuk = 0,
+    this.totalDiajukan = 0,
+    this.masukKuota = 0,
     this.antreanPembayaran = 0,
     this.siapDiputuskan = 0,
     this.lunasHariIni = 0,
@@ -36,6 +39,13 @@ class RingkasanDasbor {
   });
 
   final int antreanBerkas;
+
+  /// Antrean yang diajukan ulang setelah Perlu Revisi.
+  final int revisiMasuk;
+
+  /// Total diajukan dan Masuk Kuota (termasuk NPD Terbit) pada periode aktif.
+  final int totalDiajukan;
+  final int masukKuota;
   final int antreanPembayaran;
   final int siapDiputuskan;
 
@@ -47,6 +57,9 @@ class RingkasanDasbor {
     int n(String k) => (j[k] as num?)?.toInt() ?? 0;
     return RingkasanDasbor(
       antreanBerkas: n('antrean_berkas'),
+      revisiMasuk: n('revisi_masuk'),
+      totalDiajukan: n('total_diajukan'),
+      masukKuota: n('masuk_kuota'),
       antreanPembayaran: n('antrean_pembayaran'),
       siapDiputuskan: n('siap_diputuskan'),
       lunasHariIni: n('lunas_hari_ini'),
@@ -294,6 +307,8 @@ class MockRepository implements PvRepository {
   @override
   Future<RingkasanDasbor> ringkasan() async => RingkasanDasbor(
         antreanBerkas: _pendaftar.where((p) => p.statusBerkas == StatusBerkas.diajukan).length,
+        totalDiajukan: _pendaftar.length,
+        masukKuota: _pendaftar.where((p) => p.statusBerkas == StatusBerkas.masukKuota).length,
         antreanPembayaran: _tagihan.where((t) => t.statusPembayaran == StatusPembayaran.menungguVerifikasi).length,
         siapDiputuskan: _tagihan
             .where((t) => t.statusPembayaran == StatusPembayaran.menungguVerifikasi && t.statusBerkas == StatusBerkasPembayaran.valid)
