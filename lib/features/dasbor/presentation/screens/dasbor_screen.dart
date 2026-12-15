@@ -91,17 +91,9 @@ class DasborScreenState extends State<DasborScreen> {
                   ),
                   const SizedBox(height: AppSpacing.space16),
                   if (widget.isKeuangan) ...[
+                    // HM-23: 4 kartu ringkasan. "Menunggu berkas" = menunggu verifikasi yang belum lolos gerbang ganda.
                     Row(
                       children: [
-                        Expanded(
-                          child: StatCard(
-                            value: '${r.siapDiputuskan}',
-                            label: 'Siap diputuskan',
-                            icon: Icons.description_outlined,
-                            onTap: widget.onOpenDaftar,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.space12),
                         Expanded(
                           child: StatCard(
                             value: '${r.antreanPembayaran}',
@@ -113,25 +105,88 @@ class DasborScreenState extends State<DasborScreen> {
                             onTap: widget.onOpenDaftar,
                           ),
                         ),
+                        const SizedBox(width: AppSpacing.space12),
+                        Expanded(
+                          child: StatCard(
+                            value: '${r.siapDiputuskan}',
+                            label: 'Siap diputuskan',
+                            icon: Icons.description_outlined,
+                            onTap: widget.onOpenDaftar,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.space12),
-                    StatCard(
-                      value: Format.rupiah(r.lunasHariIni),
-                      label: 'Lunas hari ini',
-                      icon: Icons.check_rounded,
-                      iconColor: AppColors.success,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: StatCard(
+                            value: '${r.antreanPembayaran - r.siapDiputuskan}',
+                            label: 'Menunggu berkas',
+                            icon: Icons.hourglass_empty_rounded,
+                            iconColor: AppColors.warning,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.space12),
+                        Expanded(
+                          child: StatCard(
+                            value: Format.rupiah(r.lunasHariIni),
+                            label: 'Lunas hari ini',
+                            icon: Icons.check_rounded,
+                            iconColor: AppColors.success,
+                          ),
+                        ),
+                      ],
                     ),
-                  ] else
-                    StatCard(
-                      value: '${r.antreanBerkas}',
-                      label: 'Menunggu verifikasi berkas',
-                      icon: Icons.schedule_rounded,
-                      iconColor: AppColors.primary,
-                      highlighted: true,
-                      actionLabel: 'Buka ›',
-                      onTap: widget.onOpenDaftar,
+                  ] else ...[
+                    // HM-08: 4 kartu ringkasan, sama dengan dasbor web SILAU.
+                    Row(
+                      children: [
+                        Expanded(
+                          child: StatCard(
+                            value: '${r.totalDiajukan}',
+                            label: 'Total diajukan',
+                            icon: Icons.description_outlined,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.space12),
+                        Expanded(
+                          child: StatCard(
+                            value: '${r.antreanBerkas}',
+                            label: 'Menunggu verifikasi',
+                            icon: Icons.schedule_rounded,
+                            iconColor: AppColors.primary,
+                            highlighted: true,
+                            actionLabel: 'Buka ›',
+                            onTap: widget.onOpenDaftar,
+                          ),
+                        ),
+                      ],
                     ),
+                    const SizedBox(height: AppSpacing.space12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: StatCard(
+                            value: '${r.revisiMasuk}',
+                            label: 'Revisi masuk',
+                            icon: Icons.replay_rounded,
+                            iconColor: AppColors.warning,
+                            onTap: widget.onOpenDaftar,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.space12),
+                        Expanded(
+                          child: StatCard(
+                            value: '${r.masukKuota}',
+                            label: 'Masuk Kuota',
+                            icon: Icons.check_rounded,
+                            iconColor: AppColors.success,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.space16),
                   FastVerifyButton(onPressed: widget.onOpenFastVerify ?? () {}),
                 ],

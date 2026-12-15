@@ -57,7 +57,12 @@ class _StatCardState extends State<StatCard> {
       children: [
         Icon(widget.icon, size: 18, color: widget.iconColor),
         const SizedBox(height: AppSpacing.space12),
-        Text(widget.value, style: AppTextStyles.statNumber),
+        // Nominal Rupiah tetap satu baris di kartu setengah lebar.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(widget.value, style: AppTextStyles.statNumber, maxLines: 1),
+        ),
         const SizedBox(height: AppSpacing.space4),
         Text(
           widget.label,

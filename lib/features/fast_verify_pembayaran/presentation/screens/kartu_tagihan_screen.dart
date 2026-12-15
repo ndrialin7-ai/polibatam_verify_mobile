@@ -17,10 +17,12 @@ import '../../../verifikasi_pembayaran/verifikasi_pembayaran.dart';
 class KartuTagihanScreen extends StatefulWidget {
   const KartuTagihanScreen({
     super.key,
+    this.showGuideOnOpen = true,
     this.onKembaliDashboard,
     this.onLihatPendaftaran,
   });
 
+  final bool showGuideOnOpen;
   final VoidCallback? onKembaliDashboard;
   final VoidCallback? onLihatPendaftaran;
 
@@ -58,7 +60,9 @@ class _KartuTagihanScreenState extends State<KartuTagihanScreen> {
       final items = await _repo.antreanPembayaran(siap: true);
       if (!mounted) return;
       setState(() => _queue = [for (final i in items) i.kodeReferensi]);
-      if (items.isNotEmpty) await _muatTagihan();
+      if (items.isEmpty) return;
+      await _muatTagihan();
+      if (mounted && widget.showGuideOnOpen) await FastVerifyPetunjukDialog.show(context, pembayaran: true);
     } catch (e) {
       if (mounted) setState(() => _galat = e);
     }
@@ -189,18 +193,8 @@ class _KartuTagihanScreenState extends State<KartuTagihanScreen> {
                   }
                   return false;
                 },
-                background: const _SwipeBackground(
-                  color: AppColors.successBg,
-                  icon: Icons.check_rounded,
-                  iconColor: AppColors.success,
-                  alignment: Alignment.centerLeft,
-                ),
-                secondaryBackground: const _SwipeBackground(
-                  color: AppColors.dangerBg,
-                  icon: Icons.close_rounded,
-                  iconColor: AppColors.danger,
-                  alignment: Alignment.centerRight,
-                ),
+                background: const FastVerifySwipeBackground.valid(),
+                secondaryBackground: const FastVerifySwipeBackground.tolak(),
                 child: PvCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -246,33 +240,6 @@ class _KartuTagihanScreenState extends State<KartuTagihanScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _SwipeBackground extends StatelessWidget {
-  const _SwipeBackground({
-    required this.color,
-    required this.icon,
-    required this.iconColor,
-    required this.alignment,
-  });
-
-  final Color color;
-  final IconData icon;
-  final Color iconColor;
-  final Alignment alignment;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      alignment: alignment,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space24),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-      ),
-      child: Icon(icon, color: iconColor, size: 32),
     );
   }
 }

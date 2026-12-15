@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:polibatam_verify_mobile/core/widgets/pv_button.dart';
 import 'package:polibatam_verify_mobile/data/repository.dart';
+import 'package:polibatam_verify_mobile/features/dasbor/dasbor.dart';
 import 'package:polibatam_verify_mobile/features/verifikasi_pembayaran/presentation/screens/detail_pembayaran_screen.dart';
 import 'package:polibatam_verify_mobile/system/widgets/konflik_409_screen.dart';
 
@@ -52,5 +53,15 @@ void main() {
     await ketuk(tester, find.text('Muat Ulang Data'));
     expect(find.byType(DetailPembayaranScreen), findsOneWidget);
     expect(repo.log, isEmpty);
+  });
+
+  testWidgets('HM-23: dasbor Keuangan menampilkan 4 kartu ringkasan', (tester) async {
+    final repo = MockRepository(role: 'admin_keuangan');
+    await pasang(tester, const DasborScreen(namaPetugas: 'Uji', subjudulPetugas: 'Admin Keuangan', isKeuangan: true), repo);
+    final r = await repo.ringkasan();
+    for (final label in ['Menunggu verifikasi', 'Siap diputuskan', 'Menunggu berkas', 'Lunas hari ini']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(find.text('${r.antreanPembayaran - r.siapDiputuskan}'), findsWidgets);
   });
 }

@@ -67,6 +67,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(DasborScreen), findsOneWidget);
     expect(find.text('2 berkas menunggu verifikasi'), findsOneWidget);
+    for (final label in ['Total diajukan', 'Menunggu verifikasi', 'Revisi masuk', 'Masuk Kuota']) {
+      expect(find.text(label), findsOneWidget); // HM-08: 4 kartu ringkasan
+    }
     expect(find.byTooltip('Notifikasi, 1 belum dibaca'), findsOneWidget);
 
     await tester.tap(find.text('Pendaftaran').last);

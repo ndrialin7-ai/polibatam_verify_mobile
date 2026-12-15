@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Edge (API lokal)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "edge",
+      "args": ["--dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1"]
+    },
+    {
+      "name": "Edge (data contoh, tanpa backend)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "edge",
+      "args": ["--dart-define=USE_MOCK=true"]
+    }
+  ]
+}
