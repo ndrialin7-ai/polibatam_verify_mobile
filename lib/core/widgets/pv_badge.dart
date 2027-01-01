@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 
 /// Varian semantik untuk [PvBadge].
@@ -80,7 +81,7 @@ class PvBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: palette.background,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusBadge),
         border: Border.all(color: palette.border, width: 1),
       ),
       child: Row(

@@ -117,7 +117,7 @@ class PvBottomNav extends StatelessWidget {
                                         : '${item.badgeCount}',
                                     style: AppTextStyles.caption.copyWith(
                                       color: AppColors.surface,
-                                      fontSize: 9,
+                                      fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),

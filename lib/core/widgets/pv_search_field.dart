@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 
-/// Kolom pencarian dengan ikon kaca pembesar, garis fokus cyan, dan tombol hapus.
+/// Kolom pencarian dengan ikon kaca pembesar, garis fokus primary (kontras tinggi), dan tombol hapus.
 class PvSearchField extends StatefulWidget {
   const PvSearchField({
     super.key,
@@ -62,7 +63,7 @@ class _PvSearchFieldState extends State<PvSearchField> {
   @override
   Widget build(BuildContext context) {
     final baseBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
       borderSide: const BorderSide(color: AppColors.border, width: 1.2),
     );
 
@@ -103,8 +104,8 @@ class _PvSearchFieldState extends State<PvSearchField> {
         enabledBorder: baseBorder,
         focusedBorder: baseBorder.copyWith(
           borderSide: const BorderSide(
-            color: AppColors.accentCyan,
-            width: 1.5,
+            color: AppColors.primary,
+            width: 1.75,
           ),
         ),
       ),

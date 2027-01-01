@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 
 /// Varian tampilan tombol utama Polibatam Verify.
@@ -105,7 +106,7 @@ class PvButton extends StatelessWidget {
         padding: _padding,
         minimumSize: Size(isFullWidth ? double.infinity : 0, _minHeight),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
           side: spec.borderColor != null
               ? BorderSide(color: spec.borderColor!, width: 1)
               : BorderSide.none,
